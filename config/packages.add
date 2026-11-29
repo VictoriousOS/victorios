@@ -1,0 +1,12 @@
+# Installed into the image, one per line. '#' starts a comment.
+
+# Real .deb mail. The pins in overlay/etc/apt/preferences.d make this (and firefox,
+# if anyone installs it) resolve to Mozilla's packages, not Ubuntu's snap wrappers.
+# The browser, Waterfox, is a Flatpak: see hooks/45-default-browser.sh.
+thunderbird
+
+# Flatpak next to apt and snap, with Discover showing all three.
+flatpak
+plasma-discover-backend-flatpak
+plasma-discover-backend-snap
+kde-config-flatpak

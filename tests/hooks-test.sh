@@ -1,0 +1,121 @@
+#!/bin/sh
+# Runs every hook inside a throwaway Ubuntu container of the base release and checks the result.
+# Flatpak needs bubblewrap, hence --privileged:
+#   docker run --rm --privileged -v "$PWD:/src:ro" ubuntu:26.04 sh /src/tests/hooks-test.sh
+# (A full ISO build, which also covers the real Kubuntu image, is build.sh.)
+set -eu
+VICTORIOS_SRC="${VICTORIOS_SRC:-/src}"
+export VICTORIOS_SRC
+. "$VICTORIOS_SRC/config/victorios.conf"
+export DEBIAN_FRONTEND=noninteractive
+
+step() { printf '\n== %s\n' "$*"; }
+fail() { echo "FAIL: $*" >&2; exit 1; }
+run_hook() { echo "-- $1"; sh "$VICTORIOS_SRC/hooks/$1" > "/tmp/hook-$1.log" 2>&1 || { tail -40 "/tmp/hook-$1.log"; fail "hook $1"; }; }
+
+step "fake snap seed, as on the Kubuntu ISO"
+seed=/var/lib/snapd/seed
+mkdir -p "$seed/snaps"
+cat > "$seed/seed.yaml" <<'EOF'
+snaps:
+  - name: snapd
+    channel: stable
+    file: snapd_27710.snap
+  - name: firefox
+    channel: stable/ubuntu-26.04
+    file: firefox_8763.snap
+  - name: core24
+    channel: stable
+    file: core24_1643.snap
+  - name: thunderbird
+    channel: stable/ubuntu-26.04
+    file: thunderbird_1228.snap
+EOF
+for f in snapd_27710 firefox_8763 core24_1643 thunderbird_1228; do : > "$seed/snaps/$f.snap"; done
+
+step "hooks"
+for hook in "$VICTORIOS_SRC"/hooks/[0-9]*.sh; do
+    name=$(basename "$hook")
+    [ "$name" = 90-cleanup.sh ] && continue   # run last, after the checks that need apt lists
+    run_hook "$name"
+done
+
+step "apt: Firefox and Thunderbird resolve to real .debs"
+cand=$(apt-cache policy firefox | awk '/Candidate:/ { print $2 }')
+[ -n "$cand" ] && [ "$cand" != "(none)" ] || fail "firefox has no candidate"
+apt-cache madison firefox | grep " $cand " | grep -q packages.mozilla.org \
+    || { apt-cache policy firefox; fail "firefox candidate $cand is not from packages.mozilla.org"; }
+case "$cand" in *snap*) fail "firefox candidate is the snap wrapper: $cand" ;; esac
+tb=$(dpkg-query -W -f '${Version}' thunderbird) || fail "thunderbird not installed"
+case "$tb" in *snap*) fail "thunderbird is the snap wrapper: $tb" ;; esac
+apt-cache madison thunderbird | grep " $tb " | grep -q launchpadcontent.net/mozillateam \
+    || fail "thunderbird $tb is not from the mozillateam PPA"
+[ -f /usr/share/applications/thunderbird.desktop ] || fail "thunderbird.desktop missing (mailto default)"
+echo "firefox candidate $cand (Mozilla), thunderbird $tb (PPA)"
+
+step "snap seed"
+python3 -I -c '
+import sys, yaml
+names = [s["name"] for s in yaml.safe_load(open(sys.argv[1]))["snaps"]]
+assert names == ["snapd", "core24"], names
+' "$seed/seed.yaml" || fail "seed.yaml: $(cat "$seed/seed.yaml")"
+[ ! -e "$seed/snaps/firefox_8763.snap" ] && [ ! -e "$seed/snaps/thunderbird_1228.snap" ] \
+    || fail "removed snaps still in the seed"
+[ -e "$seed/snaps/snapd_27710.snap" ] || fail "snapd was removed from the seed"
+
+step "Flatpak and Discover"
+flatpak remotes --system --columns=name | grep -qx flathub || fail "flathub remote missing"
+for p in plasma-discover-backend-flatpak plasma-discover-backend-snap kde-config-flatpak snapd; do
+    dpkg-query -W -f '${Status}' "$p" 2>/dev/null | grep -q 'ok installed' || fail "$p not installed"
+done
+
+step "default browser: Waterfox"
+app=$DEFAULT_BROWSER_FLATPAK
+flatpak info --system "$app" >/dev/null || fail "$app not installed"
+desktop=/var/lib/flatpak/exports/share/applications/$app.desktop
+[ -f "$desktop" ] || fail "$desktop missing"
+grep -qx "BrowserApplication=$app.desktop" /etc/xdg/kdeglobals || fail "kdeglobals browser"
+for mime in text/html application/xhtml+xml x-scheme-handler/http x-scheme-handler/https; do
+    grep -qx "$mime=$app.desktop;" /etc/xdg/mimeapps.list || fail "mimeapps.list: $mime"
+done
+[ "$(readlink -f /etc/alternatives/x-www-browser)" = "$(readlink -f "/var/lib/flatpak/exports/bin/$app")" ] \
+    || fail "x-www-browser is $(readlink -f /etc/alternatives/x-www-browser)"
+
+step "os-release"
+(
+    # shellcheck disable=SC1091
+    . /etc/os-release
+    # shellcheck disable=SC2153 # NAME comes from os-release
+    [ "$NAME" = VictoriOS ] || fail "NAME=$NAME"
+    [ "$ID" = victorios ] || fail "ID=$ID"
+    [ "$ID_LIKE" = "ubuntu debian" ] || fail "ID_LIKE=$ID_LIKE"
+    [ "$VERSION_ID" = "$VICTORIOS_VERSION" ] || fail "VERSION_ID=$VERSION_ID"
+    [ -n "$UBUNTU_CODENAME" ] || fail "UBUNTU_CODENAME empty"
+    echo "$PRETTY_NAME / $VERSION"
+)
+dpkg-divert --list /usr/lib/os-release | grep -q os-release.ubuntu || fail "os-release not diverted"
+
+step "add-apt-repository still works with ID=victorios"
+python3 -I -c '
+from aptsources.distro import get_distro
+from aptsources.sourceslist import SourcesList
+d = get_distro()
+d.get_sources(SourcesList())
+assert d.id == "victorios", d.id
+print("python-apt template:", d.source_template.description)
+' || fail "python-apt has no template for VictoriOS"
+add-apt-repository -y -n ppa:git-core/ppa >/tmp/ppa.log 2>&1 || { cat /tmp/ppa.log; fail "add-apt-repository"; }
+add-apt-repository -y -r -n ppa:git-core/ppa >/dev/null 2>&1 || fail "add-apt-repository --remove"
+
+step "hooks can run twice"
+for name in 10-apt-sources.sh 20-snap-seed.sh 40-flathub.sh 45-default-browser.sh 50-branding.sh; do
+    run_hook "$name"
+done
+[ "$(dpkg-divert --list /usr/lib/os-release | wc -l)" -eq 1 ] || fail "os-release diverted twice"
+grep -q '^NAME="VictoriOS"' /etc/os-release || fail "os-release after second run"
+
+step "cleanup"
+run_hook 90-cleanup.sh
+[ -z "$(find /var/lib/apt/lists -mindepth 1 -maxdepth 1 ! -name lock ! -name partial)" ] || fail "apt lists left behind"
+
+printf '\nALL OK\n'

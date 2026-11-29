@@ -1,0 +1,6 @@
+[Default Applications]
+text/html=net.waterfox.waterfox.desktop;
+application/xhtml+xml=net.waterfox.waterfox.desktop;
+x-scheme-handler/http=net.waterfox.waterfox.desktop;
+x-scheme-handler/https=net.waterfox.waterfox.desktop;
+x-scheme-handler/mailto=thunderbird.desktop;

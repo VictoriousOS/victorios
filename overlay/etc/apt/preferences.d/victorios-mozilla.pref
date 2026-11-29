@@ -1,0 +1,19 @@
+# VictoriOS: "apt install firefox" / "apt install thunderbird" give the real .deb.
+# Ubuntu's own firefox and thunderbird packages are wrappers that install the snap;
+# they are blocked here. Snaps themselves still work: "snap install firefox" is fine.
+
+Package: firefox*
+Pin: origin packages.mozilla.org
+Pin-Priority: 1000
+
+Package: firefox*
+Pin: release o=Ubuntu
+Pin-Priority: -1
+
+Package: thunderbird*
+Pin: release o=LP-PPA-mozillateam
+Pin-Priority: 1000
+
+Package: thunderbird*
+Pin: release o=Ubuntu
+Pin-Priority: -1

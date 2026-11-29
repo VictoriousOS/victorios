@@ -1,0 +1,2 @@
+# Purged from the image, one per line. '#' starts a comment.
+# Nothing yet: snapd stays, because VictoriOS supports apt, snap and Flatpak.
