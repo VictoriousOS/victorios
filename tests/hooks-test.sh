@@ -68,6 +68,21 @@ apt-cache madison thunderbird | grep " $tb " | grep -q launchpadcontent.net/mozi
 [ -f /usr/share/applications/thunderbird.desktop ] || fail "thunderbird.desktop missing (mailto default)"
 echo "firefox candidate $cand (Mozilla), thunderbird $tb (PPA)"
 
+step "the VictoriOS apt repository: pinned key; the source only once it is published"
+. "$VICTORIOS_SRC/config/victorios.conf"
+got=$(gpg --homedir "$(mktemp -d)" -q --show-keys --with-colons /usr/share/keyrings/victorios-archive-keyring.asc \
+      | awk -F: '$1 == "fpr" { print $10; exit }')
+[ "$got" = "$VICTORIOS_APT_KEY_FPR" ] || fail "VictoriOS key $got, expected $VICTORIOS_APT_KEY_FPR"
+suite=$(. /etc/os-release && echo "$VERSION_CODENAME")
+if curl -fsS -o /dev/null "$VICTORIOS_APT_URL/dists/$suite/InRelease"; then
+    [ -f /etc/apt/sources.list.d/victorios.sources ] || fail "the repository is published, but its source wasn't added"
+    apt-get update 2>&1 | grep -E "^(E|W):.*victorios" && fail "apt can't use the VictoriOS repository"
+    echo "published: source added"
+else
+    [ ! -e /etc/apt/sources.list.d/victorios.sources ] || fail "source added for an unpublished repository"
+    echo "not published yet: no source (as intended)"
+fi
+
 step "snap seed"
 python3 -I -c '
 import sys, yaml
