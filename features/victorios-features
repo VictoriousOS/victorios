@@ -247,15 +247,16 @@ def codename():
 
 
 def add_repo(repo):
-    """Fetch the repo's key, check its fingerprint, write a deb822 source. True if added."""
+    """Fetch the repo's key, check its fingerprint, write a deb822 source and check that apt
+    can read it. True if the source is new (an existing one is rewritten, to repair it)."""
     name = repo["name"]
     src = os.path.join(SOURCES, f"victorios-{name}.sources")
-    keyfile = os.path.join(KEYRINGS, f"victorios-{name}.asc")
-    if os.path.exists(src):
-        return False
+    existed = os.path.exists(src)
     os.makedirs(KEYRINGS, exist_ok=True)
     key = subprocess.run(["curl", "-fsSL", repo["key"]], capture_output=True, check=False)
     if key.returncode != 0:
+        if existed:
+            return False
         raise Failure(f"couldn't download the key for {name}")
     home = subprocess.run(["mktemp", "-d"], capture_output=True, text=True).stdout.strip()
     try:
@@ -266,6 +267,13 @@ def add_repo(repo):
     fprs = [line.split(b":")[9].decode() for line in show.stdout.splitlines() if line.startswith(b"fpr:")]
     if repo["fingerprint"] not in fprs:
         raise Failure(f"the key for {name} has an unexpected fingerprint {fprs}")
+    # apt goes by the extension: .asc must be an armored key, .gpg a binary one; anything else
+    # it can't read, and every update then fails with NO_PUBKEY
+    armored = key.stdout.lstrip().startswith(b"-----BEGIN PGP")
+    keyfile = os.path.join(KEYRINGS, f"victorios-{name}." + ("asc" if armored else "gpg"))
+    for old in key_files(name):
+        if old != keyfile:
+            os.remove(old)
     with open(keyfile, "wb") as f:
         f.write(key.stdout)
     os.chmod(keyfile, 0o644)
@@ -277,12 +285,26 @@ def add_repo(repo):
                 f"Components: {repo['components']}\n"
                 f"Architectures: {repo['architectures']}\n"
                 f"Signed-By: {keyfile}\n")
-    return True
+    # update from this source alone: a repository apt can't use would otherwise break every
+    # later apt-get update, and with it the other features being installed
+    check = subprocess.run(["apt-get", "update", "-q", "-o", f"Dir::Etc::SourceList={src}",
+                            "-o", "Dir::Etc::SourceParts=-", "-o", "APT::Get::List-Cleanup=0"],
+                           env=APT_ENV, capture_output=True, text=True)
+    bad = check.returncode != 0 or any(line.startswith(("W:", "E:")) and "NO_PUBKEY" in line
+                                       for line in (check.stdout + check.stderr).splitlines())
+    if bad:
+        remove_repo(repo)
+        raise Failure(f"apt can't use the {name} repository:\n{(check.stdout + check.stderr)[-800:]}")
+    return not existed
+
+
+def key_files(name):
+    return [p for p in (os.path.join(KEYRINGS, f"victorios-{name}.{ext}") for ext in ("asc", "gpg"))
+            if os.path.exists(p)]
 
 
 def remove_repo(repo):
-    for p in (os.path.join(SOURCES, f"victorios-{repo['name']}.sources"),
-              os.path.join(KEYRINGS, f"victorios-{repo['name']}.asc")):
+    for p in [os.path.join(SOURCES, f"victorios-{repo['name']}.sources")] + key_files(repo["name"]):
         if os.path.exists(p):
             os.remove(p)
 

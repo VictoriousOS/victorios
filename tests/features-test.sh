@@ -43,6 +43,28 @@ expect edge off
 [ ! -e /etc/apt/sources.list.d/victorios-microsoft-edge.sources ] || fail "edge source left behind"
 installed microsoft-edge-stable && fail "edge still installed"
 
+step "repo with a binary key (Waydroid): apt can read it, and apt-get update still works"
+# Waydroid publishes a binary key; saved as .asc, apt failed with NO_PUBKEY and every later
+# apt-get update broke, taking the other features (Distrobox) down with it
+apply enable waydroid
+expect waydroid on
+ls /etc/apt/keyrings/victorios-waydroid.*
+[ -f /etc/apt/keyrings/victorios-waydroid.gpg ] || fail "waydroid key not saved as .gpg"
+apt-get update 2>&1 | tee /tmp/u.log | grep -E "NO_PUBKEY|^E:" && fail "apt-get update fails after Waydroid"
+# a source left by the old version (binary key saved as .asc) is repaired
+mv /etc/apt/keyrings/victorios-waydroid.gpg /etc/apt/keyrings/victorios-waydroid.asc
+sed -i 's/victorios-waydroid.gpg/victorios-waydroid.asc/' /etc/apt/sources.list.d/victorios-waydroid.sources
+apt-get update 2>&1 | grep -q NO_PUBKEY || fail "the simulated broken key didn't break apt"
+apply enable waydroid
+[ ! -e /etc/apt/keyrings/victorios-waydroid.asc ] || fail "the broken .asc key wasn't replaced"
+apt-get update 2>&1 | grep -E "NO_PUBKEY|^E:" && fail "apt-get update still fails"
+apply enable containers
+installed distrobox || fail "distrobox not installed after Waydroid"
+apply disable containers
+apply disable waydroid
+[ ! -e /etc/apt/sources.list.d/victorios-waydroid.sources ] || fail "waydroid source left behind"
+ls /etc/apt/keyrings/victorios-waydroid.* 2>/dev/null && fail "waydroid key left behind"
+
 step "Flathub feature (Mission Center)"
 apply enable mission-center
 expect mission-center on
