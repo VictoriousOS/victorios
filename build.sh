@@ -159,7 +159,34 @@ prepare() {
     # Packages must not start services inside the build.
     printf '#!/bin/sh\nexit 101\n' > "$ROOT/usr/sbin/policy-rc.d"
     chmod 0755 "$ROOT/usr/sbin/policy-rc.d"
+    # The live image has an apt source for its own CD (file:/cdrom), which only exists when
+    # it runs from the ISO: switch it off meanwhile (the originals come back in unprepare;
+    # the installer removes it from installed systems).
+    (cd "$ROOT" && for f in etc/apt/sources.list etc/apt/sources.list.d/*; do
+        if [ -f "$f" ] && grep -q "/cdrom" "$f"; then
+            mkdir -p "$CDROM_BACKUP"
+            cp -p --parents "$f" "$CDROM_BACKUP/"
+            python3 - "$f" <<'EOF'
+import sys
+path = sys.argv[1]
+text = open(path).read()
+if path.endswith(".sources"):
+    # deb822: switch off the stanzas that point at the CD
+    out = []
+    for stanza in text.split("\n\n"):
+        if "/cdrom" in stanza and "Enabled:" not in stanza:
+            stanza = stanza.rstrip("\n") + "\nEnabled: no"
+        out.append(stanza)
+    text = "\n\n".join(out)
+else:
+    text = "\n".join("# " + l if "/cdrom" in l and not l.lstrip().startswith("#") else l
+                     for l in text.split("\n"))
+open(path, "w").write(text)
+EOF
+        fi
+    done)
 }
+CDROM_BACKUP=$WORK/cdrom-sources
 unprepare() {
     for m in "$SRC" /dev/pts /dev /sys /proc; do
         if mountpoint -q "$ROOT$m"; then umount "$ROOT$m" || umount -l "$ROOT$m"; fi
@@ -169,6 +196,10 @@ unprepare() {
         mv "$ROOT/etc/resolv.conf.victorios" "$ROOT/etc/resolv.conf"
     fi
     rm -f "$ROOT/usr/sbin/policy-rc.d"
+    if [ -d "$CDROM_BACKUP" ]; then
+        cp -a "$CDROM_BACKUP/." "$ROOT/"
+        rm -rf "$CDROM_BACKUP"
+    fi
 }
 trap unprepare EXIT
 prepare
