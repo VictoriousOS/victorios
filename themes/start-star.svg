@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <!-- The Start button: the four-pointed star of light from the Victorious Ten wallpaper.
+       Used as start-here in the Victorious icon themes. -->
+  <defs>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#cfe0ff" stop-opacity=".75"/>
+      <stop offset=".45" stop-color="#7ea6ff" stop-opacity=".22"/>
+      <stop offset="1" stop-color="#7ea6ff" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="core" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset=".6" stop-color="#f4f8ff"/>
+      <stop offset="1" stop-color="#dbe7ff"/>
+    </radialGradient>
+  </defs>
+  <circle cx="32" cy="32" r="30" fill="url(#glow)"/>
+  <!-- long thin points with curved (concave) sides, like the star in the wallpaper -->
+  <path fill="url(#core)" d="M32 2
+    C33.2 20 34.5 28.5 36 28
+    C40 29.5 48 30.8 62 32
+    C48 33.2 40 34.5 36 36
+    C34.5 35.5 33.2 44 32 62
+    C30.8 44 29.5 35.5 28 36
+    C24 34.5 16 33.2 2 32
+    C16 30.8 24 29.5 28 28
+    C29.5 28.5 30.8 20 32 2 Z"/>
+  <circle cx="32" cy="32" r="3.2" fill="#ffffff"/>
+</svg>

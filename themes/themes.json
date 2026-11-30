@@ -1,5 +1,5 @@
 {
-  "comment": "The Victorious themes (themes/build.py): VictoriOS's own versions of the community Windows themes in config/themes.conf, with the VictoriOS flag where the originals have the Windows flag. Each takes the original global theme's defaults (base) and changes only what is listed here; the originals stay installed, unmodified. \"layout\" is the panel template (from victorios-taskbar) the global theme sets up for new users.",
+  "comment": "The Victorious themes (themes/build.py): VictoriOS's own versions of the community Windows themes in config/themes.conf, with the VictoriOS flag where the originals have the Windows flag. Each takes the original global theme's defaults (base) and changes only what is listed here; the originals stay installed, unmodified. \"layout\" is the panel template (from victorios-taskbar) the global theme sets up for new users. \"dark\" makes a dark version of a theme (\"<name> Dark\"), with the same wallpaper and login screen: its own base, \"set\", icons and Kvantum style. victorios-theme mode light|dark switches between the two.",
   "themes": [
     {
       "id": "ten",
@@ -14,7 +14,18 @@
       "icons": "We10X",
       "kvantum": "We10XOS-light",
       "sddm": "We10XOS-dark",
-      "layout": "org.victorios.taskbar.windows10"
+      "layout": "org.victorios.taskbar.windows10",
+      "dark": {
+        "description": "The Windows 10 look in dark mode, in VictoriOS colors.",
+        "base": "com.github.yeyushengfan258.We10XOS-dark",
+        "set": {
+          "kdeglobals/General/ColorScheme": "We10XOSDark",
+          "kwinrc/org.kde.kdecoration2/theme": "__aurorae__svg__We10XOS-dark",
+          "kcminputrc/Mouse/cursorTheme": "Win10OS-cursors"
+        },
+        "icons": "We10X-dark",
+        "kvantum": "We10XOS-dark"
+      }
     },
     {
       "id": "eleven",
@@ -27,7 +38,16 @@
       "icons": "Win11",
       "kvantum": "Win11OS-light",
       "sddm": "We10XOS-dark",
-      "layout": "org.victorios.taskbar.windows11"
+      "layout": "org.victorios.taskbar.windows11",
+      "dark": {
+        "description": "The Windows 11 look in dark mode.",
+        "base": "com.github.yeyushengfan258.Win11OS-dark",
+        "set": {
+          "kcminputrc/Mouse/cursorTheme": "We10XOS-cursors"
+        },
+        "icons": "Win11-dark",
+        "kvantum": "Win11OS-dark"
+      }
     },
     {
       "id": "seven",

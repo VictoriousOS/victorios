@@ -23,7 +23,11 @@ if [ ! -f "$CAL/settings.conf" ]; then
 fi
 
 log "installer: Features page and its job"
-mod=/usr/lib/calamares/modules/victoriosfeatures
+# next to Calamares' own modules (Ubuntu's looks only in its multiarch directory)
+moddir=$(dirname "$(find /usr/lib -path '*/calamares/modules/shellprocess' -type d | head -1)")
+[ "$moddir" != . ] || { echo "Calamares' module directory not found" >&2; exit 1; }
+mod=$moddir/victoriosfeatures
+rm -rf /usr/lib/calamares/modules/victoriosfeatures      # where earlier builds put it
 mkdir -p "$mod"
 cp /usr/share/victorios/features/calamares/module.desc /usr/share/victorios/features/calamares/main.py "$mod/"
 victorios-features netinstall-config > "$CAL/modules/netinstall_victorios.conf"

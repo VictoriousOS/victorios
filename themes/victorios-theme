@@ -1,0 +1,145 @@
+#!/usr/bin/python3
+# SPDX-License-Identifier: MIT
+"""Switch the desktop's look for the person running it (no administrator needed).
+
+  victorios-theme                     the current global theme and whether it is light or dark
+  victorios-theme list                the global themes: id, light/dark, name
+  victorios-theme apply ID            a global theme, with its Kvantum style and wallpaper
+  victorios-theme mode light|dark|toggle
+                                      the light or dark version of the current theme (its
+                                      wallpaper and desktop stay as they are)
+
+Light and dark versions: a Victorious theme names its other version in its metadata
+(X-VictoriOS-Light / X-VictoriOS-Dark, see themes/build.py); for other themes, an id ending
+in -light / -dark pairs with the same id ending in the other. The Kvantum widget style
+(VictoriOS's default style, which otherwise keeps its own colors whatever the color scheme)
+follows: the theme's X-VictoriOS-Kvantum, or a Kvantum style named like the theme.
+"""
+import json
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+DIRS = [Path.home() / ".local/share/plasma/look-and-feel", Path("/usr/share/plasma/look-and-feel")]
+KVANTUM_DIRS = [Path.home() / ".config/Kvantum", Path("/usr/share/Kvantum")]
+
+
+def themes():
+    out = {}
+    for d in DIRS:
+        if not d.is_dir():
+            continue
+        for e in sorted(d.iterdir()):
+            try:
+                m = json.loads((e / "metadata.json").read_text(encoding="utf-8"))
+            except (OSError, ValueError):
+                continue
+            tid = m.get("KPlugin", {}).get("Id", e.name)
+            out.setdefault(tid, {"id": tid, "name": m.get("KPlugin", {}).get("Name", tid), "meta": m})
+    return out
+
+
+def mode_of(t):
+    m = t["meta"].get("X-VictoriOS-Mode")
+    if m:
+        return m
+    return "dark" if t["id"].lower().endswith("dark") else "light"
+
+
+def counterpart(t, mode, all_):
+    """The id of theme t's light or dark version (t's own id if it is already that)."""
+    if mode_of(t) == mode:
+        return t["id"]
+    key = "X-VictoriOS-Dark" if mode == "dark" else "X-VictoriOS-Light"
+    other = t["meta"].get(key)
+    if other and other in all_:
+        return other
+    tid = t["id"]
+    for a, b in (("-light", "-dark"), ("-dark", "-light"), ("Light", "Dark"), ("Dark", "Light")):
+        if tid.endswith(a if mode == "dark" else b):
+            cand = tid[: -len(a if mode == "dark" else b)] + (b if mode == "dark" else a)
+            if cand in all_:
+                return cand
+    return None
+
+
+def run(*cmd):
+    return subprocess.run(cmd, check=True, capture_output=True, text=True).stdout.strip()
+
+
+def current_id():
+    try:
+        return run("kreadconfig6", "--file", "kdeglobals", "--group", "KDE", "--key", "LookAndFeelPackage")
+    except (OSError, subprocess.CalledProcessError):
+        return ""
+
+
+def kvantum_for(t):
+    k = t["meta"].get("X-VictoriOS-Kvantum")
+    if k:
+        return k
+    short = t["id"].rsplit(".", 1)[-1]                  # com.github.x.We10XOS-dark -> We10XOS-dark
+    return short if any((d / short).is_dir() for d in KVANTUM_DIRS) else None
+
+
+def apply(t, wallpaper=True):
+    run("plasma-apply-lookandfeel", "--apply", t["id"])
+    k = kvantum_for(t)
+    if k:
+        conf = Path.home() / ".config/Kvantum/kvantum.kvconfig"
+        conf.parent.mkdir(parents=True, exist_ok=True)
+        run("kwriteconfig6", "--file", str(conf), "--group", "General", "--key", "theme", k)
+    wp = t["meta"].get("X-VictoriOS-Wallpaper")
+    if wallpaper and wp and os.path.isdir(wp):
+        run("plasma-apply-wallpaperimage", wp)
+
+
+def main(argv):
+    all_ = themes()
+    cmd = argv[0] if argv else "status"
+    if cmd in ("-h", "--help", "help"):
+        print(__doc__.strip())
+        return 0
+    if cmd == "list":
+        for t in sorted(all_.values(), key=lambda t: t["name"]):
+            print(f"{t['id']}\t{mode_of(t)}\t{t['name']}")
+        return 0
+    cur = all_.get(current_id())
+    if cmd == "status":
+        if not cur:
+            print("unknown\tlight\t(no global theme applied)")
+        else:
+            other = counterpart(cur, "light" if mode_of(cur) == "dark" else "dark", all_)
+            print(f"{cur['id']}\t{mode_of(cur)}\t{cur['name']}" + (f"\t(other version: {other})" if other else ""))
+        return 0
+    if cmd == "apply" and len(argv) == 2:
+        if argv[1] not in all_:
+            print(f"no global theme {argv[1]}", file=sys.stderr)
+            return 1
+        apply(all_[argv[1]])
+        return 0
+    if cmd == "mode" and len(argv) <= 2:
+        if not cur:
+            print("no global theme applied; use: victorios-theme apply ID", file=sys.stderr)
+            return 1
+        want = argv[1] if len(argv) == 2 else None
+        if want in (None, "toggle"):
+            want = "light" if mode_of(cur) == "dark" else "dark"
+        if want not in ("light", "dark"):
+            print("mode: light, dark or toggle", file=sys.stderr)
+            return 2
+        other = counterpart(cur, want, all_)
+        if not other:
+            print(f"{cur['name']} has no {want} version", file=sys.stderr)
+            return 3
+        if other != cur["id"]:
+            apply(all_[other], wallpaper=False)
+        print(f"{all_[other]['name']} ({want})")
+        return 0
+    print(__doc__.strip(), file=sys.stderr)
+    return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

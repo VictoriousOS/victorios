@@ -66,8 +66,10 @@ grep -v '^#' "$VICTORIOS_SRC/config/themes.conf" | while read -r kind name repo 
 done
 rm -rf "$work"
 
-log "Victorious themes"
+log "Victorious themes (light and dark)"
 python3 "$VICTORIOS_SRC/themes/build.py"
+# light/dark switching for the hub, the Control Panel and anyone (victorios-theme mode dark)
+install -m 755 "$VICTORIOS_SRC/themes/victorios-theme" /usr/bin/victorios-theme
 
 log "default look: $DEFAULT_LOOK"
 lf=/usr/share/plasma/look-and-feel/$DEFAULT_LOOK

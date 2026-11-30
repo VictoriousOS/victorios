@@ -56,16 +56,18 @@ Not included yet: Bazzite's Game Mode (booting into Steam), handheld support and
 
 VictoriOS looks like Windows 10 out of the box, with its own flag where Windows has the Windows logo. There are three Victorious themes, and the community themes they are based on are installed too; the VictoriOS Hub's **Themes** section switches between them (as does System Settings > Global Theme).
 
-| Theme | Based on | Look |
-|---|---|---|
-| **Victorious Ten** (default) | We10XOS | a dark taskbar with light windows |
-| Victorious Eleven | Win11OS | light, rounded |
-| Victorious 7 | Win7OS | glassy blue taskbar and frames |
+| Theme | Based on | Look | Dark version |
+|---|---|---|---|
+| **Victorious Ten** (default) | We10XOS | a dark taskbar with light windows | Victorious Ten Dark |
+| Victorious Eleven | Win11OS | light, rounded | Victorious Eleven Dark |
+| Victorious 7 | Win7OS | glassy blue taskbar and frames | none |
+
+**Dark mode:** the hub's Themes section has a Light/Dark switch, and the Control Panel's Personalization page has "Turn dark mode on or off", which opens it. From a terminal, `victorios-theme mode dark` (or `light`, `toggle`) does the same. The switch applies the theme's other version: colors, window frames, icons and the Kvantum widget style, which keeps its own colors whatever the color scheme. The wallpaper and the taskbar stay as they are.
 
 - **The originals** ([`config/themes.conf`](config/themes.conf)): We10XOS, Win11OS and Win7OS (Plasma), the We10X and Win11 icons and two cursor sets, all by yeyushengfan258 (GPL-3.0), pinned by commit and checksum and installed as their authors publish them.
 - **The Victorious themes** ([`themes/`](themes)) take each original's colors, panel, window frames and widget style and change what carries the Windows flag:
   - the wallpaper ([`themes/wallpapers/`](themes/wallpapers), made with Z-Image Turbo)
-  - the Start button and logo icons (a small icon theme that inherits the original's and adds the flag)
+  - the Start button (the star from the Victorious Ten wallpaper) and logo icons (a small icon theme that inherits the original's and adds the flag)
   - the login screen (a copy of We10XOS's, with our wallpaper and flag)
   - the startup screen
 - **Window buttons** are on the right, in Windows' order. (The originals put them on the left, Mac-style.)

@@ -35,6 +35,7 @@ for f in snapd_27710 firefox_8763 core24_1643 thunderbird_1228; do : > "$seed/sn
 
 step "Kubuntu's installer configuration, as on the ISO"
 apt-get update -qq >/dev/null
+apt-get install -y -qq --no-install-recommends calamares >/dev/null 2>&1 || fail "calamares"
 (cd /tmp && apt-get download -qq calamares-settings-kubuntu calamares-settings-ubuntu-common-data >/dev/null)
 for d in /tmp/calamares-settings-*.deb; do dpkg-deb -x "$d" /tmp/calamares-root; done
 cp -r /tmp/calamares-root/etc/calamares /etc/calamares
@@ -119,7 +120,9 @@ command -v victorios-features >/dev/null || fail "victorios-features not install
 victorios-features list >/tmp/features.txt || fail "victorios-features list"
 grep -q " steam " /tmp/features.txt || fail "steam not listed: $(cat /tmp/features.txt)"
 systemctl -q is-enabled victorios-features-pending.timer || fail "retry timer not enabled"
-[ -f /usr/lib/calamares/modules/victoriosfeatures/main.py ] || fail "Calamares job module missing"
+# the job module, where Calamares looks for its modules (next to shellprocess)
+calmods=$(dirname "$(find /usr/lib -path '*/calamares/modules/shellprocess' -type d | head -1)")
+[ -f "$calmods/victoriosfeatures/main.py" ] || fail "Calamares job module missing from $calmods"
 check_installer() {
     python3 -I - <<'EOF' || fail "installer configuration"
 import yaml
@@ -173,9 +176,41 @@ for id in ten eleven seven; do
 done
 grep -qx "Theme=Victorious-Ten" /usr/share/plasma/look-and-feel/org.victorios.ten/contents/defaults || fail "Ten icons"
 grep -q "^Inherits=We10X," /usr/share/icons/Victorious-Ten/index.theme || fail "Ten icons inherit"
-grep -q "VictoriOS flag" /usr/share/icons/Victorious-Ten/places/scalable/start-here.svg || fail "Ten start-here"
+grep -q "The Start button" /usr/share/icons/Victorious-Ten/places/scalable/start-here.svg || fail "Ten start-here"
 [ -s /usr/share/wallpapers/Victorious-Ten/contents/images/1920x1080.png ] || fail "Ten wallpaper"
 grep -q "^background=background.png" /usr/share/sddm/themes/Victorious-Ten/theme.conf || fail "Ten login background"
+# dark versions: their own colors, icons and Kvantum style, the light version's wallpaper
+for id in ten eleven; do
+    lf=/usr/share/plasma/look-and-feel/org.victorios.$id-dark
+    [ -f "$lf/contents/defaults" ] || fail "no dark version of $id"
+    grep -q "\"X-VictoriOS-Mode\": \"dark\"" "$lf/metadata.json" || fail "$id-dark mode"
+    grep -q "\"X-VictoriOS-Light\": \"org.victorios.$id\"" "$lf/metadata.json" || fail "$id-dark -> light"
+    grep -q "\"X-VictoriOS-Dark\": \"org.victorios.$id-dark\"" "/usr/share/plasma/look-and-feel/org.victorios.$id/metadata.json" \
+        || fail "$id -> dark"
+    grep -qx "ButtonsOnRight=IAX" "$lf/contents/defaults" || fail "$id-dark: window buttons"
+done
+grep -qx "ColorScheme=We10XOSDark" /usr/share/plasma/look-and-feel/org.victorios.ten-dark/contents/defaults || fail "Ten Dark colors"
+grep -q '"X-VictoriOS-Kvantum": "We10XOS-dark"' /usr/share/plasma/look-and-feel/org.victorios.ten-dark/metadata.json || fail "Ten Dark Kvantum"
+grep -q "^Inherits=We10X-dark," /usr/share/icons/Victorious-Ten-Dark/index.theme || fail "Ten Dark icons"
+grep -q "Victorious-Ten/contents/images" \
+    /usr/share/plasma/look-and-feel/org.victorios.ten-dark/contents/layouts/org.kde.plasma.desktop-layout.js || fail "Ten Dark wallpaper"
+[ ! -e /usr/share/wallpapers/Victorious-Ten-Dark ] || fail "Ten Dark has its own wallpaper"
+# victorios-theme: pairs light and dark (applying needs a Plasma session; not run here)
+victorios-theme list | grep -q "^org.victorios.ten-dark	dark	Victorious Ten Dark$" || fail "victorios-theme list: $(victorios-theme list)"
+victorios-theme list | grep -q "^org.victorios.seven	light	" || fail "victorios-theme list seven"
+python3 - <<'EOF' || fail "victorios-theme pairing"
+import importlib.machinery, importlib.util
+loader = importlib.machinery.SourceFileLoader("vt", "/usr/bin/victorios-theme")
+spec = importlib.util.spec_from_loader("vt", loader)
+vt = importlib.util.module_from_spec(spec); loader.exec_module(vt)
+a = vt.themes()
+assert vt.counterpart(a["org.victorios.ten"], "dark", a) == "org.victorios.ten-dark"
+assert vt.counterpart(a["org.victorios.ten-dark"], "light", a) == "org.victorios.ten"
+assert vt.counterpart(a["org.victorios.eleven"], "dark", a) == "org.victorios.eleven-dark"
+assert vt.counterpart(a["org.victorios.seven"], "dark", a) is None
+assert vt.counterpart(a["com.github.yeyushengfan258.Win11OS-light"], "dark", a) == "com.github.yeyushengfan258.Win11OS-dark"
+assert vt.kvantum_for(a["com.github.yeyushengfan258.Win11OS-dark"]) == "Win11OS-dark"
+EOF
 # the originals stay untouched: their own buttons-on-the-left defaults are still theirs
 grep -qx "ButtonsOnLeft=XAI" /usr/share/plasma/look-and-feel/com.github.yeyushengfan258.We10XOS-dark/contents/defaults \
     || fail "an original theme was modified"

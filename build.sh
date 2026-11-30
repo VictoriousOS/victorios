@@ -86,7 +86,7 @@ step "VictoriOS packages"
 # which hooks/30-packages.sh installs. Each is built from a copy, so a checkout's own
 # node_modules or build folders (maybe from another OS) are never used or changed.
 mkdir -p "$HERE/packages"
-rm -f "$HERE"/packages/victorios-*.deb "$HERE"/packages/winnux-*.deb "$HERE"/packages/winnuxexplorer_*.deb
+rm -f "$HERE"/packages/victorios-*.deb "$HERE"/packages/winnux-*.deb "$HERE"/packages/winnuxexplorer_*.deb "$HERE"/packages/kubuntu-installer-prompt_*.deb
 sh "$HERE/features/build-deb.sh" "$HERE/packages"
 copy_repo() {   # copy_repo NAME -> path of a clean copy in $WORK
     mkdir -p "$WORK/pkgsrc/$1"
@@ -116,6 +116,13 @@ if [ -f "$HERE/../victorios-taskbar/build-deb.sh" ]; then
     sh "$src/build-deb.sh" "$HERE/packages" >"$WORK/taskbar-build.log" 2>&1 || { tail -30 "$WORK/taskbar-build.log"; die "victorios-taskbar build failed"; }
 else
     echo "no ../victorios-taskbar: building without the VictoriOS taskbar"
+fi
+# the live-session launcher (Try / Install VictoriOS), replacing Kubuntu's
+if [ -f "$HERE/../victorios-installer-prompt/build-deb.sh" ]; then
+    src=$(copy_repo victorios-installer-prompt)
+    sh "$src/build-deb.sh" "$HERE/packages" >"$WORK/prompt-build.log" 2>&1 || { tail -30 "$WORK/prompt-build.log"; die "launcher build failed"; }
+else
+    echo "no ../victorios-installer-prompt: keeping Kubuntu's live-session launcher"
 fi
 # the Start menu and UAC (../winnux-startmenu, ../winnux-uac)
 for r in winnux-startmenu winnux-uac; do

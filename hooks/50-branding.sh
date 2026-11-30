@@ -35,3 +35,22 @@ ln -sf ubuntu.info /usr/share/python-apt/templates/victorios.info
 ln -sf ubuntu.mirrors /usr/share/python-apt/templates/victorios.mirrors
 ln -sf ubuntu.csv /usr/share/distro-info/victorios.csv
 log "os-release: VictoriOS $VICTORIOS_VERSION on $BASE_NAME $ubuntu_version ($codename)"
+
+# The VictoriOS logo as an icon ("victorios"), and in place of Kubuntu's where people see it:
+# new users' picture, the installer's menu entry, and no Kubuntu web links on new desktops.
+apt-get install -y -qq --no-install-recommends librsvg2-bin >/dev/null
+install -D -m 644 "$VICTORIOS_SRC/themes/flag.svg" /usr/share/icons/hicolor/scalable/apps/victorios.svg
+for f in /etc/skel/.face /etc/skel/.face.icon; do
+    if [ -e "$f" ] || [ -L "$f" ]; then
+        rm -f "$f"
+        rsvg-convert -w 256 -h 256 "$VICTORIOS_SRC/themes/flag.svg" -o "$f"
+    fi
+done
+rm -f /etc/skel/Desktop/org.kubuntu.web.home.desktop /etc/skel/Desktop/org.kfocus.web.howtos.desktop
+for d in /usr/share/applications/kubuntu-calamares.desktop /usr/share/applications/calamares.desktop; do
+    [ -f "$d" ] || continue
+    sed -i -e '/^Name\[/d' -e '/^GenericName\[/d' -e '/^Comment\[/d' \
+        -e 's/^Name=.*/Name=Install VictoriOS/' -e 's/^GenericName=.*/GenericName=Install VictoriOS/' \
+        -e 's/^Comment=.*/Comment=Install VictoriOS on this computer/' -e 's/^Icon=.*/Icon=victorios/' "$d"
+done
+command -v gtk-update-icon-cache >/dev/null && gtk-update-icon-cache -qf /usr/share/icons/hicolor || true
