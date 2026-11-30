@@ -73,7 +73,7 @@ VictoriOS looks like Windows 10 out of the box, with its own flag where Windows 
 - **Window buttons** are on the right, in Windows' order. (The originals put them on the left, Mac-style.)
 - **Installer:** Kubuntu's installer runs with VictoriOS branding: logo, colors and a slideshow drawn in QML ([`installer/branding/`](installer/branding)).
 
-Planned next: the Start Menu, UAC and Setup packages (`../winnux-*`, being renamed to VictoriOS), the boot splash, and the "Import from Windows" first-boot tool.
+Planned next: the Start Menu and Setup packages (`../winnux-*`, being renamed to VictoriOS) and UAC (`../vic-uac`), the boot splash, and the "Import from Windows" first-boot tool.
 
 ## How the build works
 

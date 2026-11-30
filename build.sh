@@ -124,8 +124,8 @@ if [ -f "$HERE/../victorios-installer-prompt/build-deb.sh" ]; then
 else
     echo "no ../victorios-installer-prompt: keeping Kubuntu's live-session launcher"
 fi
-# the Start menu and UAC (../winnux-startmenu, ../winnux-uac)
-for r in winnux-startmenu winnux-uac; do
+# the Start menu and UAC (../winnux-startmenu, ../vic-uac)
+for r in winnux-startmenu vic-uac; do
     if [ -f "$HERE/../$r/build-deb.sh" ]; then
         src=$(copy_repo "$r")
         (cd "$src" && sh build-deb.sh >/dev/null)
