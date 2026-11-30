@@ -42,6 +42,13 @@ cp -r /tmp/calamares-root/etc/calamares /etc/calamares
 grep -q pkgselect /etc/calamares/settings.conf || fail "unexpected Kubuntu settings.conf"
 
 step "hooks"
+# the hub's launcher, as its package installs it (packages/ may not have the hub here)
+[ -f /usr/share/applications/victorios-hub.desktop ] || printf '[Desktop Entry]
+Type=Application
+Name=VictoriOS Hub
+Exec=victorios-hub
+Icon=victorios-hub
+'     > /usr/share/applications/victorios-hub.desktop
 for hook in "$VICTORIOS_SRC"/hooks/[0-9]*.sh; do
     name=$(basename "$hook")
     [ "$name" = 90-cleanup.sh ] && continue   # run last, after the checks that need apt lists
@@ -88,6 +95,9 @@ for mime in text/html application/xhtml+xml x-scheme-handler/http x-scheme-handl
 done
 [ "$(readlink -f /etc/alternatives/x-www-browser)" = "$(readlink -f "/var/lib/flatpak/exports/bin/$app")" ] \
     || fail "x-www-browser is $(readlink -f /etc/alternatives/x-www-browser)"
+
+step "the hub on new users' desktops"
+[ -x /etc/skel/Desktop/victorios-hub.desktop ] || fail "no executable hub shortcut in /etc/skel/Desktop"
 
 step "os-release"
 (

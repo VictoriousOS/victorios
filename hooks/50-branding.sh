@@ -47,6 +47,10 @@ for f in /etc/skel/.face /etc/skel/.face.icon; do
     fi
 done
 rm -f /etc/skel/Desktop/org.kubuntu.web.home.desktop /etc/skel/Desktop/org.kfocus.web.howtos.desktop
+# the VictoriOS Hub on new users' desktops (executable, so Plasma trusts the launcher)
+if [ -f /usr/share/applications/victorios-hub.desktop ]; then
+    install -D -m 755 /usr/share/applications/victorios-hub.desktop /etc/skel/Desktop/victorios-hub.desktop
+fi
 for d in /usr/share/applications/kubuntu-calamares.desktop /usr/share/applications/calamares.desktop; do
     [ -f "$d" ] || continue
     sed -i -e '/^Name\[/d' -e '/^GenericName\[/d' -e '/^Comment\[/d' \
