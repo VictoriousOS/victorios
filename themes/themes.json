@@ -1,0 +1,43 @@
+{
+  "comment": "The Victorious themes (themes/build.py): VictoriOS's own versions of the community Windows themes in config/themes.conf, with the VictoriOS flag where the originals have the Windows flag. Each takes the original global theme's defaults (base) and changes only what is listed here; the originals stay installed, unmodified.",
+  "themes": [
+    {
+      "id": "ten",
+      "name": "Victorious Ten",
+      "description": "The Windows 10 look: a dark taskbar with light windows, in VictoriOS colors.",
+      "base": "com.github.yeyushengfan258.We10XOS-dark",
+      "set": {
+        "kdeglobals/General/ColorScheme": "We10XOSLight",
+        "kwinrc/org.kde.kdecoration2/theme": "__aurorae__svg__We10XOS-light",
+        "kcminputrc/Mouse/cursorTheme": "Win10OS-cursors"
+      },
+      "icons": "We10X",
+      "kvantum": "We10XOS-light",
+      "sddm": "We10XOS-dark"
+    },
+    {
+      "id": "eleven",
+      "name": "Victorious Eleven",
+      "description": "The Windows 11 look: light, rounded and airy.",
+      "base": "com.github.yeyushengfan258.Win11OS-light",
+      "set": {
+        "kcminputrc/Mouse/cursorTheme": "We10XOS-cursors"
+      },
+      "icons": "Win11",
+      "kvantum": "Win11OS-light",
+      "sddm": "We10XOS-dark"
+    },
+    {
+      "id": "seven",
+      "name": "Victorious 7",
+      "description": "The Windows 7 look: glassy blue taskbar and window frames.",
+      "base": "com.github.yeyushengfan258.Win7OS",
+      "set": {
+        "kcminputrc/Mouse/cursorTheme": "Win10OS-cursors"
+      },
+      "icons": "We10X",
+      "kvantum": "Win7OS",
+      "sddm": "We10XOS-dark"
+    }
+  ]
+}

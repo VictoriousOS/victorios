@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Join a domain
+Comment=Join this computer to a Windows domain (Active Directory)
+Exec=victorios-join-domain
+Icon=network-workgroup
+Categories=Settings;System;
+Keywords=domain;active directory;ad;realm;join;work;

@@ -1,0 +1,23 @@
+# VictoriOS branding for Kubuntu's Calamares installer (installed by hooks/55-features.sh).
+# The PNGs are rendered from logo.svg and welcome.svg while the ISO is built.
+---
+componentName: victorios
+windowExpanding:    fullscreen
+strings:
+    productName:         VictoriOS
+    shortProductName:    VictoriOS
+    version:             "@VERSION@"
+    shortVersion:        "@VERSION@"
+    versionedName:       "VictoriOS @VERSION@"
+    shortVersionedName:  "VictoriOS @VERSION@"
+    bootloaderEntryName: VictoriOS
+images:
+    productLogo:         "logo.png"
+    productIcon:         "icon.png"
+    productWelcome:      "welcome.png"
+slideshow:               "show.qml"
+slideshowAPI:            1
+style:
+   SidebarBackground:    "#0b0e2a"
+   SidebarText:          "#e8ecff"
+   SidebarTextCurrent:   "#f5c66b"

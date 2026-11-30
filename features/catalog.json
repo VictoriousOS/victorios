@@ -1,11 +1,12 @@
 {
-  "comment": "VictoriOS optional features. Used by the installer's Features page, `victorios-features` and the VictoriOS Hub app. A feature is a set of apt packages (from Ubuntu, or from a repo it adds), Flathub apps and/or a script in scripts/<id>.sh (install | remove | status). Turning one off removes only what turning it on added.",
+  "comment": "VictoriOS optional features. Used by the installer's Features page, `victorios-features` and the VictoriOS Hub app. A feature is any of: apt packages (from Ubuntu, or from a repo it adds), release .debs pinned by SHA-256, Flathub apps and a script in scripts/<id>.sh (install | remove | status). Turning one off removes only what turning it on added. Translations: i18n/<language>.json.",
   "groups": [
     {"id": "recommended", "name": "Recommended", "description": "Drivers, media support and updates. On by default."},
     {"id": "games", "name": "Games", "description": "Steam, game launchers and tools for better performance."},
-    {"id": "controllers", "name": "Controllers and peripherals", "description": "Drivers and tools for game controllers, RGB lighting and gaming mice and keyboards."},
-    {"id": "windows", "name": "Windows programs", "description": "Run Windows programs, and the Microsoft-compatible apps people expect."},
+    {"id": "controllers", "name": "Controllers and devices", "description": "Game controllers, drawing tablets, RGB lighting, docks and TVs."},
+    {"id": "windows", "name": "Windows programs", "description": "Run Windows programs, and the Microsoft apps and services people expect."},
     {"id": "android", "name": "Android apps", "description": "Run Android apps in windows on the desktop."},
+    {"id": "apps", "name": "Apps", "description": "Popular apps from Flathub, ready to install."},
     {"id": "tools", "name": "System tools", "description": "Containers, virtual machines and tools for managing apps and the system."}
   ],
   "features": [
@@ -16,6 +17,12 @@
       "script": "drivers"
     },
     {
+      "id": "nvidia-open", "restart": true, "group": "recommended", "requires": "nvidia",
+      "name": "NVIDIA open kernel modules",
+      "description": "Uses NVIDIA's open source kernel modules instead of the closed ones, with the same NVIDIA driver otherwise. Recommended by NVIDIA for GeForce RTX 20 series (Turing) and newer; older cards need the closed modules. Turning it off switches back. Only shown on computers with NVIDIA graphics.",
+      "needs": ["drivers"], "script": "nvidia-open"
+    },
+    {
       "id": "codecs", "group": "recommended", "default": true,
       "name": "Media codecs and Microsoft fonts",
       "description": "Plays MP3, H.264, HEVC and other common formats, and adds Arial, Times New Roman and the other Microsoft core fonts so documents look right. Choosing it accepts the Microsoft core fonts license.",
@@ -23,7 +30,7 @@
       "debconf": ["ttf-mscorefonts-installer msttcorefonts/accepted-mscorefonts-eula boolean true"]
     },
     {
-      "id": "auto-updates", "group": "recommended", "default": true,
+      "id": "auto-updates", "group": "recommended", "default": true, "offline": true,
       "name": "Update apps automatically",
       "description": "Updates Flatpak apps once a day in the background, like Snap apps already are. (Security updates for the system install automatically either way.)",
       "script": "auto-updates"
@@ -61,9 +68,24 @@
     },
     {
       "id": "obs", "group": "games",
-      "name": "OBS Studio",
-      "description": "Record and stream your screen and games.",
-      "apt": ["obs-studio"]
+      "name": "OBS Studio with game capture",
+      "description": "Record and stream your screen and games. Includes OBS game capture (obs-vkcapture), which records Vulkan and OpenGL games directly: add \"Game Capture\" in OBS and start the game with obs-gamecapture (in Steam: obs-gamecapture %command% as a launch option).",
+      "flatpak": ["com.obsproject.Studio", "com.obsproject.Studio.Plugin.OBSVkCapture"],
+      "script": "obs-vkcapture"
+    },
+    {
+      "id": "sunshine", "group": "games",
+      "name": "Sunshine game streaming",
+      "description": "Stream games and the desktop from this computer to a TV, phone, tablet or another PC with the Moonlight app. Set it up at https://localhost:47990 after turning it on; it starts when you log on.",
+      "deb": [{"package": "sunshine", "url": "https://github.com/SunshineStream/Sunshine/releases/download/v2026.914.233613/sunshine_2026.914.233613-1%2Bubuntu26.04_amd64.deb", "sha256": "b8a8ceeeb2b3f30a18a994ad268c94e0c91170f33a864c7aad31eed927ad7d47"}],
+      "script": "sunshine"
+    },
+    {
+      "id": "lact", "group": "games",
+      "name": "LACT graphics card control",
+      "description": "Fan curves, clock speeds, power limits and overclocking for AMD, NVIDIA and Intel graphics cards, and information about them.",
+      "deb": [{"package": "lact", "url": "https://github.com/ilya-zlobintsev/LACT/releases/download/v0.10.1/lact-0.10.1-0.amd64.ubuntu-2604.deb", "sha256": "b8006a0d7e414de08f193760a82d346c7308675747ae928501941ac714b59fd3"}],
+      "script": "lact"
     },
     {
       "id": "xpadneo", "restart": true, "group": "controllers",
@@ -74,7 +96,7 @@
     {
       "id": "xone", "restart": true, "group": "controllers",
       "name": "Xbox Wireless Adapter (xone)",
-      "description": "Driver for Microsoft's Xbox Wireless Adapter for Windows and for wired Xbox One and Series controllers. It downloads the adapter's firmware from Microsoft (Microsoft's terms of use apply). Older wired Xbox 360 controllers don't work while it is on.",
+      "description": "Driver for Microsoft's Xbox Wireless Adapter for Windows and for wired Xbox One and Series controllers, with xpad-noone so older Xbox and Xbox 360 controllers keep working. It downloads the adapter's firmware from Microsoft (Microsoft's terms of use apply).",
       "script": "xone"
     },
     {
@@ -82,6 +104,13 @@
       "name": "Input Remapper",
       "description": "Remap buttons on mice, keyboards and controllers, per device.",
       "apt": ["input-remapper"]
+    },
+    {
+      "id": "opentabletdriver", "group": "controllers",
+      "name": "OpenTabletDriver",
+      "description": "Drawing tablet driver for Wacom, Huion, XP-Pen, Gaomon and many more: pressure, button mapping and area settings, the same in every app. Starts when you log on.",
+      "deb": [{"package": "opentabletdriver", "url": "https://github.com/OpenTabletDriver/OpenTabletDriver/releases/download/v0.6.8.1/opentabletdriver_0.6.8.1-1_x64.deb", "sha256": "346c90ccd152f26aa4d2ef1fcb5767f6b5e73535ee809418f2c9f539fe0f42b2"}],
+      "script": "opentabletdriver"
     },
     {
       "id": "openrgb", "group": "controllers",
@@ -96,6 +125,19 @@
       "apt": ["openrazer-meta"], "script": "openrazer"
     },
     {
+      "id": "displaylink", "restart": true, "group": "controllers",
+      "name": "DisplayLink docks and adapters",
+      "description": "Driver for USB docks and display adapters with DisplayLink chips, from Synaptics' own repository. The driver is built for your kernel. Choosing it accepts Synaptics' DisplayLink license.",
+      "deb": [{"package": "synaptics-repository-keyring", "url": "https://www.synaptics.com/sites/default/files/Ubuntu/pool/stable/main/all/synaptics-repository-keyring.deb", "sha256": "f83300928848f2f7605ff8438467267019c7cc5181ec8b9eabc7f1e05cbfacbe"}],
+      "apt": ["displaylink-driver"]
+    },
+    {
+      "id": "hdmi-cec", "group": "controllers",
+      "name": "TV control (HDMI-CEC)",
+      "description": "Turns the TV off when this computer sleeps and back on when it wakes, and switches the TV to this computer, on graphics cards and adapters with HDMI-CEC.",
+      "apt": ["cec-utils", "v4l-utils"], "script": "hdmi-cec"
+    },
+    {
       "id": "wine", "group": "windows",
       "name": "Wine",
       "description": "Run many Windows programs (.exe and .msi) directly: double-click them like on Windows. Includes Winetricks for extra Windows components.",
@@ -106,6 +148,13 @@
       "name": "Bottles",
       "description": "Keeps each Windows program in its own ready-made Wine setup (a \"bottle\") for programs and games that need special settings.",
       "flatpak": ["com.usebottles.bottles"]
+    },
+    {
+      "id": "winboat", "restart": true, "group": "windows",
+      "name": "WinBoat",
+      "description": "Runs Windows itself in the background and shows Windows programs as normal windows on this desktop, for programs Wine can't run (Office, Adobe apps, ...). Needs a Windows installation image and license of your own, 4 GB of free memory and 32 GB of disk space.",
+      "deb": [{"package": "winboat", "url": "https://github.com/winboat-org/winboat/releases/download/v0.9.2/winboat-0.9.2-amd64.deb", "sha256": "c01bfbabef6c1c57895dfb3165d4ca7c6912d2f63c67f61b2c2dd3e69449f0ba"}],
+      "apt": ["docker.io", "docker-compose-v2", "freerdp3-x11"], "script": "winboat"
     },
     {
       "id": "edge", "group": "windows",
@@ -121,6 +170,12 @@
       }
     },
     {
+      "id": "teams", "group": "windows",
+      "name": "Microsoft Teams",
+      "description": "Teams for Linux: an unofficial desktop app for Microsoft Teams, with notifications, screen sharing and a tray icon.",
+      "flatpak": ["com.github.IsmaelMartinez.teams_for_linux"]
+    },
+    {
       "id": "onlyoffice", "group": "windows",
       "name": "ONLYOFFICE",
       "description": "An office suite that looks and works like Microsoft Office and keeps Word, Excel and PowerPoint files intact.",
@@ -128,9 +183,23 @@
     },
     {
       "id": "onedrive", "group": "windows",
-      "name": "OneDrive sync",
-      "description": "Keeps a folder in sync with your Microsoft OneDrive (the open source onedrive client; sign in by running onedrive once in a terminal).",
-      "apt": ["onedrive"]
+      "name": "OneDrive",
+      "description": "Keeps folders in sync with your Microsoft OneDrive, with OneDriveGUI to sign in, choose folders and see progress from the tray.",
+      "apt": ["onedrive", "libfuse2t64"], "script": "onedrive"
+    },
+    {
+      "id": "active-directory", "group": "windows",
+      "name": "Active Directory and Group Policy",
+      "description": "Join this computer to a Windows domain so people log on with their work accounts, and apply the domain's Group Policy (adsys). Afterwards, open \"Join a domain\" from the Start menu.",
+      "apt": ["realmd", "sssd", "sssd-ad", "adcli", "krb5-user", "samba-common-bin", "packagekit", "adsys"],
+      "debconf": ["krb5-config krb5-config/default_realm string ", "krb5-config krb5-config/add_servers_realm string ", "krb5-config krb5-config/kerberos_servers string ", "krb5-config krb5-config/admin_server string "],
+      "script": "active-directory"
+    },
+    {
+      "id": "live-wallpapers", "group": "windows",
+      "name": "Live wallpapers",
+      "description": "Use videos as the desktop background (Smart Video Wallpaper Reborn): pauses when a window covers the desktop or on battery. Choose it in Desktop Background > Wallpaper type.",
+      "apt": ["qml6-module-qtmultimedia", "gstreamer1.0-plugins-good", "gstreamer1.0-libav"], "script": "live-wallpapers"
     },
     {
       "id": "waydroid", "group": "android",
@@ -146,13 +215,37 @@
       }
     },
     {
+      "id": "google-play", "group": "android",
+      "name": "Google Play for Android apps",
+      "description": "Sets up Waydroid's Android with Google Play, so you can install apps from the Play Store (downloads about 1 GB). Google asks you to register the device once: open \"Register Google Play\" from the Start menu.",
+      "needs": ["waydroid"], "script": "google-play"
+    },
+    {"id": "app-discord", "group": "apps", "name": "Discord", "description": "Voice, video and text chat for gaming communities and friends.", "flatpak": ["com.discordapp.Discord"]},
+    {"id": "app-spotify", "group": "apps", "name": "Spotify", "description": "Music and podcasts.", "flatpak": ["com.spotify.Client"]},
+    {"id": "app-chrome", "group": "apps", "name": "Google Chrome", "description": "Google's web browser.", "flatpak": ["com.google.Chrome"]},
+    {"id": "app-zoom", "group": "apps", "name": "Zoom", "description": "Video meetings.", "flatpak": ["us.zoom.Zoom"]},
+    {"id": "app-slack", "group": "apps", "name": "Slack", "description": "Team chat for work.", "flatpak": ["com.slack.Slack"]},
+    {"id": "app-telegram", "group": "apps", "name": "Telegram", "description": "Messaging with groups and channels.", "flatpak": ["org.telegram.desktop"]},
+    {"id": "app-signal", "group": "apps", "name": "Signal", "description": "Private, encrypted messaging.", "flatpak": ["org.signal.Signal"]},
+    {"id": "app-element", "group": "apps", "name": "Element", "description": "Secure chat on Matrix.", "flatpak": ["im.riot.Riot"]},
+    {"id": "app-vlc", "group": "apps", "name": "VLC", "description": "Plays almost any video or audio file, DVD or stream.", "flatpak": ["org.videolan.VLC"]},
+    {"id": "app-gimp", "group": "apps", "name": "GIMP", "description": "Photo editing and image manipulation.", "flatpak": ["org.gimp.GIMP"]},
+    {"id": "app-krita", "group": "apps", "name": "Krita", "description": "Digital painting and illustration.", "flatpak": ["org.kde.krita"]},
+    {"id": "app-kdenlive", "group": "apps", "name": "Kdenlive", "description": "Video editing.", "flatpak": ["org.kde.kdenlive"]},
+    {"id": "app-blender", "group": "apps", "name": "Blender", "description": "3D modeling, animation and rendering.", "flatpak": ["org.blender.Blender"]},
+    {"id": "app-vscode", "group": "apps", "name": "Visual Studio Code", "description": "Microsoft's code editor.", "flatpak": ["com.visualstudio.code"]},
+    {"id": "app-obsidian", "group": "apps", "name": "Obsidian", "description": "Notes and knowledge base in plain Markdown files.", "flatpak": ["md.obsidian.Obsidian"]},
+    {"id": "app-bitwarden", "group": "apps", "name": "Bitwarden", "description": "Password manager.", "flatpak": ["com.bitwarden.desktop"]},
+    {"id": "app-qbittorrent", "group": "apps", "name": "qBittorrent", "description": "BitTorrent downloads.", "flatpak": ["org.qbittorrent.qBittorrent"]},
+    {"id": "app-easyeffects", "group": "apps", "name": "Easy Effects", "description": "Equalizer and audio effects for speakers, headphones and microphones.", "flatpak": ["com.github.wwmm.easyeffects"]},
+    {
       "id": "containers", "group": "tools",
       "name": "Distrobox",
       "description": "Run apps from other Linux distributions (Arch, Fedora, ...) as if they were installed here, using Podman containers.",
       "apt": ["distrobox", "podman"]
     },
     {
-      "id": "virtual-machines", "restart": true, "group": "tools",
+      "id": "virtual-machines", "restart": true, "group": "tools", "offline": true,
       "name": "Virtual machines",
       "description": "Virtual Machine Manager: run Windows or other systems in a window (KVM).",
       "apt": ["virt-manager"], "script": "virtual-machines"

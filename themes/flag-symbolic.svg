@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+  <!-- The VictoriOS flag as a one-color (symbolic) icon, recolored by the theme. -->
+  <defs><style id="current-color-scheme" type="text/css">.ColorScheme-Text { color:#232629; }</style></defs>
+  <g class="ColorScheme-Text" fill="currentColor">
+    <path d="M8 1 L9.3 6.7 L15 8 L9.3 9.3 L8 15 L6.7 9.3 L1 8 L6.7 6.7 Z"/>
+    <circle cx="2" cy="14" r="1"/><circle cx="14" cy="2" r="1"/>
+  </g>
+</svg>

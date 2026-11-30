@@ -1,0 +1,17 @@
+#!/bin/sh
+# Show this device's Google ID and open Google's registration page, so Google Play works in
+# Waydroid. (Installed by the VictoriOS feature "Google Play for Android apps".)
+TITLE="Register Google Play"
+query='ANDROID_RUNTIME_ROOT=/apex/com.android.runtime ANDROID_DATA=/data ANDROID_TZDATA_ROOT=/apex/com.android.tzdata ANDROID_I18N_ROOT=/apex/com.android.i18n sqlite3 /data/data/com.google.android.gsf/databases/gservices.db "select value from main where name = \"android_id\";"'
+id=$(pkexec waydroid shell -- sh -c "$query" 2>/dev/null | tr -dc '0-9')
+if [ -z "$id" ]; then
+    kdialog --title "$TITLE" --sorry "Open Waydroid first and wait until Android has started, then try again."
+    exit 1
+fi
+printf '%s' "$id" | wl-copy 2>/dev/null || printf '%s' "$id" | xclip -selection clipboard 2>/dev/null || true
+kdialog --title "$TITLE" --msgbox "This device's ID is:
+
+$id
+
+(It has been copied.) On the page that opens, sign in, paste the ID and choose Register. After a few minutes, restart Waydroid and sign in to Google Play."
+xdg-open "https://www.google.com/android/uncertified" >/dev/null 2>&1 &

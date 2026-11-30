@@ -17,6 +17,13 @@ install -D -m 644 "$HERE/catalog.json" "$PKG/usr/share/victorios/features/catalo
 for s in "$HERE"/scripts/*.sh; do
     install -D -m 644 "$s" "$PKG/usr/share/victorios/features/scripts/$(basename "$s")"
 done
+for s in "$HERE"/scripts/files/*; do
+    install -D -m 644 "$s" "$PKG/usr/share/victorios/features/scripts/files/$(basename "$s")"
+done
+for s in "$HERE"/i18n/*.json; do
+    [ -e "$s" ] || continue
+    install -D -m 644 "$s" "$PKG/usr/share/victorios/features/i18n/$(basename "$s")"
+done
 install -D -m 644 "$HERE/calamares/module.desc" "$PKG/usr/share/victorios/features/calamares/module.desc"
 install -D -m 644 "$HERE/calamares/main.py" "$PKG/usr/share/victorios/features/calamares/main.py"
 for u in "$HERE"/systemd/*; do

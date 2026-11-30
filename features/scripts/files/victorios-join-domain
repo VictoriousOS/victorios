@@ -1,0 +1,35 @@
+#!/bin/sh
+# Join this computer to a Windows domain (Active Directory), like System Properties >
+# Computer Name > Change > Member of: Domain. (Installed by the VictoriOS feature
+# "Active Directory and Group Policy".)
+TITLE="Join a domain"
+current=$(realm list --name-only 2>/dev/null | head -1)
+if [ -n "$current" ]; then
+    kdialog --title "$TITLE" --yesno "This computer is a member of the domain $current.
+
+Do you want to leave it?" || exit 0
+    if pkexec realm leave "$current"; then
+        kdialog --title "$TITLE" --msgbox "This computer has left the domain $current."
+    else
+        kdialog --title "$TITLE" --error "This computer couldn't leave the domain $current."
+    fi
+    exit 0
+fi
+domain=$(kdialog --title "$TITLE" --inputbox "Domain (for example corp.example.com):") || exit 0
+[ -n "$domain" ] || exit 0
+if ! realm discover "$domain" >/dev/null 2>&1; then
+    kdialog --title "$TITLE" --error "The domain $domain couldn't be found. Check the name and that this computer is on the domain's network."
+    exit 1
+fi
+user=$(kdialog --title "$TITLE" --inputbox "Enter the name of an account with permission to join the domain:" "Administrator") || exit 0
+pass=$(kdialog --title "$TITLE" --password "Password for $user@$domain:") || exit 0
+if printf '%s\n' "$pass" | pkexec realm join -U "$user" "$domain" 2>/tmp/victorios-join-domain.log; then
+    kdialog --title "$TITLE" --msgbox "Welcome to the $domain domain.
+
+Restart this computer, then people can log on with their domain accounts (user@$domain). The domain's Group Policy applies from then on."
+else
+    kdialog --title "$TITLE" --error "This computer couldn't join $domain:
+
+$(tail -3 /tmp/victorios-join-domain.log)"
+    exit 1
+fi

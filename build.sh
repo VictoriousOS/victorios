@@ -4,7 +4,8 @@
 #   and write a new ISO that boots exactly like the original (same boot setup).
 #
 #   sudo sh build.sh [--iso kubuntu.iso]
-#   docker run --rm --privileged -v "$PWD:/src" -w /src ubuntu:26.04 sh build.sh
+#   docker run --rm --privileged -v "$PWD/..:/w" -w /w/victorios ubuntu:26.04 sh build.sh
+#   (the parent folder, so the ../victorios-controlpanel and ../victorios-hub packages are built in)
 #
 # Without --iso, the newest Kubuntu point release is downloaded to cache/ and its
 # SHA256 checked. The ISO lands in out/. Needs root, ~25 GB free in $WORK and network.
@@ -77,6 +78,37 @@ ROOT=$WORK/root
 unsquashfs -q -d "$ROOT" "$WORK/filesystem.squashfs"
 rm "$WORK/filesystem.squashfs"
 modules_before=$(ls "$ROOT/lib/modules")
+
+step "VictoriOS packages"
+# victorios-features from this repo, and the VictoriOS apps from the repos next to it when
+# they are there (../victorios-controlpanel, ../victorios-hub). They land in packages/,
+# which hooks/30-packages.sh installs. Each is built from a copy, so a checkout's own
+# node_modules or build folders (maybe from another OS) are never used or changed.
+mkdir -p "$HERE/packages"
+rm -f "$HERE"/packages/victorios-*.deb
+sh "$HERE/features/build-deb.sh" "$HERE/packages"
+copy_repo() {   # copy_repo NAME -> path of a clean copy in $WORK
+    mkdir -p "$WORK/pkgsrc/$1"
+    tar -C "$HERE/../$1" --exclude=.git --exclude=node_modules --exclude=dist --exclude=dist-deb \
+        --exclude=release --exclude=build --exclude=shots -cf - . | tar -C "$WORK/pkgsrc/$1" -xf -
+    echo "$WORK/pkgsrc/$1"
+}
+if [ -f "$HERE/../victorios-controlpanel/build-deb.sh" ]; then
+    command -v python3 >/dev/null || DEBIAN_FRONTEND=noninteractive apt-get install -y -qq python3 >/dev/null
+    src=$(copy_repo victorios-controlpanel)
+    (cd "$src" && sh build-deb.sh >/dev/null)
+    cp "$src"/dist/victorios-controlpanel_*_all.deb "$HERE/packages/"
+else
+    echo "no ../victorios-controlpanel: building without the Control Panel"
+fi
+if [ -f "$HERE/../victorios-hub/build-deb.sh" ]; then
+    command -v npm >/dev/null || DEBIAN_FRONTEND=noninteractive apt-get install -y -qq nodejs npm >/dev/null
+    src=$(copy_repo victorios-hub)
+    sh "$src/build-deb.sh" "$HERE/packages" >"$WORK/hub-build.log" 2>&1 || { tail -30 "$WORK/hub-build.log"; die "victorios-hub build failed"; }
+else
+    echo "no ../victorios-hub: building without the VictoriOS Hub"
+fi
+ls -l "$HERE"/packages/*.deb
 
 step "hooks"
 # Everything below is undone by unprepare, also when a hook fails.

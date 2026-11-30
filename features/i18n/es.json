@@ -1,0 +1,250 @@
+{
+ "groups": {
+  "recommended": {
+   "name": "Recomendado",
+   "description": "Controladores, compatibilidad multimedia y actualizaciones. Activado de forma predeterminada."
+  },
+  "games": {
+   "name": "Juegos",
+   "description": "Steam, iniciadores de juegos y herramientas para mejorar el rendimiento."
+  },
+  "controllers": {
+   "name": "Controles y dispositivos",
+   "description": "Controles de juego, tabletas de dibujo, iluminación RGB, bases de acoplamiento y televisores."
+  },
+  "windows": {
+   "name": "Programas de Windows",
+   "description": "Ejecuta programas de Windows y las aplicaciones y servicios de Microsoft que la gente espera encontrar."
+  },
+  "android": {
+   "name": "Aplicaciones de Android",
+   "description": "Ejecuta aplicaciones de Android en ventanas en el escritorio."
+  },
+  "apps": {
+   "name": "Aplicaciones",
+   "description": "Aplicaciones populares de Flathub, listas para instalar."
+  },
+  "tools": {
+   "name": "Herramientas del sistema",
+   "description": "Contenedores, máquinas virtuales y herramientas para administrar las aplicaciones y el sistema."
+  }
+ },
+ "features": {
+  "drivers": {
+   "name": "Controladores recomendados",
+   "description": "Instala los controladores que este equipo necesita y que no son de código abierto, como los de gráficos NVIDIA o algunas tarjetas Wi-Fi (ubuntu-drivers). Se vuelve a ejecutar cuando lo activas más adelante, por ejemplo, después de agregar una tarjeta gráfica."
+  },
+  "nvidia-open": {
+   "name": "Módulos de kernel abiertos de NVIDIA",
+   "description": "Usa los módulos de kernel de código abierto de NVIDIA en lugar de los cerrados; por lo demás, el controlador NVIDIA es el mismo. NVIDIA los recomienda para la serie GeForce RTX 20 (Turing) y posteriores; las tarjetas más antiguas necesitan los módulos cerrados. Al desactivarlo, se vuelve a los módulos cerrados. Solo se muestra en equipos con gráficos NVIDIA."
+  },
+  "codecs": {
+   "name": "Códecs multimedia y fuentes de Microsoft",
+   "description": "Reproduce MP3, H.264, HEVC y otros formatos comunes, y agrega Arial, Times New Roman y las demás fuentes básicas de Microsoft para que los documentos se vean bien. Al elegirlo, aceptas la licencia de las fuentes básicas de Microsoft."
+  },
+  "auto-updates": {
+   "name": "Actualizar aplicaciones automáticamente",
+   "description": "Actualiza las aplicaciones Flatpak una vez al día en segundo plano, como ya ocurre con las aplicaciones Snap. (Las actualizaciones de seguridad del sistema se instalan automáticamente de todos modos.)"
+  },
+  "steam": {
+   "name": "Steam",
+   "description": "La tienda y el iniciador de juegos de Valve, con Proton para jugar juegos de Windows, y las reglas de dispositivo para los controles de Steam y los visores de realidad virtual. Al elegirlo, aceptas el Acuerdo de Suscriptor a Steam."
+  },
+  "gaming-tools": {
+   "name": "Herramientas para juegos",
+   "description": "GameMode (más rendimiento mientras se ejecuta un juego), MangoHud (superposición de FPS y temperatura), Gamescope (el compositor de juegos de Valve: escalado de resolución, límites de fotogramas, HDR), vkBasalt (nitidez y otros efectos) y GOverlay para configurarlos."
+  },
+  "lutris": {
+   "name": "Lutris",
+   "description": "Una sola biblioteca para juegos de GOG, Epic, Ubisoft, EA, Battle.net, emuladores y más, con scripts de instalación para cada uno."
+  },
+  "heroic": {
+   "name": "Heroic Games Launcher",
+   "description": "Para jugar los juegos de tus bibliotecas de Epic Games, GOG y Amazon Prime Gaming."
+  },
+  "protonup": {
+   "name": "ProtonUp-Qt",
+   "description": "Instala y actualiza Proton-GE y otras herramientas de compatibilidad para Steam, Lutris y Heroic."
+  },
+  "obs": {
+   "name": "OBS Studio con captura de juegos",
+   "description": "Graba y transmite tu pantalla y tus juegos. Incluye la captura de juegos de OBS (obs-vkcapture), que graba directamente los juegos Vulkan y OpenGL: agrega «Captura de juego» en OBS e inicia el juego con obs-gamecapture (en Steam: obs-gamecapture %command% como opción de lanzamiento)."
+  },
+  "sunshine": {
+   "name": "Transmisión de juegos con Sunshine",
+   "description": "Transmite juegos y el escritorio desde este equipo a un televisor, teléfono, tableta u otro equipo con la aplicación Moonlight. Configúralo en https://localhost:47990 después de activarlo; se inicia cuando inicias sesión."
+  },
+  "lact": {
+   "name": "Control de la tarjeta gráfica con LACT",
+   "description": "Curvas de ventilador, velocidades de reloj, límites de energía y overclocking para tarjetas gráficas AMD, NVIDIA e Intel, e información sobre ellas."
+  },
+  "xpadneo": {
+   "name": "Controles Xbox por Bluetooth (xpadneo)",
+   "description": "Compatibilidad completa con los controles Xbox One y Series por Bluetooth: vibración, gatillos, nivel de batería y asignación correcta de botones. El controlador se compila para tu kernel; si el arranque seguro está activado, es posible que se te pida inscribir una clave en el próximo reinicio."
+  },
+  "xone": {
+   "name": "Adaptador inalámbrico Xbox (xone)",
+   "description": "Controlador para el Adaptador inalámbrico Xbox para Windows de Microsoft y para los controles Xbox One y Series con cable, con xpad-noone para que los controles Xbox y Xbox 360 más antiguos sigan funcionando. Descarga el firmware del adaptador desde Microsoft (se aplican los términos de uso de Microsoft)."
+  },
+  "input-remapper": {
+   "name": "Input Remapper",
+   "description": "Reasigna los botones del mouse, el teclado y los controles, para cada dispositivo."
+  },
+  "opentabletdriver": {
+   "name": "OpenTabletDriver",
+   "description": "Controlador para tabletas de dibujo Wacom, Huion, XP-Pen, Gaomon y muchas más: presión, asignación de botones y ajustes del área, iguales en todas las aplicaciones. Se inicia cuando inicias sesión."
+  },
+  "openrgb": {
+   "name": "OpenRGB",
+   "description": "Controla la iluminación RGB de placas base, memoria RAM, tarjetas gráficas, teclados y mouse de muchas marcas desde una sola aplicación."
+  },
+  "openrazer": {
+   "name": "OpenRazer",
+   "description": "Controladores para teclados, mouse y auriculares Razer (iluminación, DPI, batería). El controlador se compila para tu kernel."
+  },
+  "displaylink": {
+   "name": "Bases y adaptadores DisplayLink",
+   "description": "Controlador para bases de acoplamiento USB y adaptadores de pantalla con chips DisplayLink, desde el propio repositorio de Synaptics. El controlador se compila para tu kernel. Al elegirlo, aceptas la licencia de DisplayLink de Synaptics."
+  },
+  "hdmi-cec": {
+   "name": "Control del televisor (HDMI-CEC)",
+   "description": "Apaga el televisor cuando este equipo entra en suspensión y lo vuelve a encender cuando se reactiva, y cambia la entrada del televisor a este equipo, en tarjetas gráficas y adaptadores con HDMI-CEC."
+  },
+  "wine": {
+   "name": "Wine",
+   "description": "Ejecuta muchos programas de Windows (.exe y .msi) directamente: haz doble clic en ellos como en Windows. Incluye Winetricks para componentes adicionales de Windows."
+  },
+  "bottles": {
+   "name": "Bottles",
+   "description": "Guarda cada programa de Windows en su propia configuración de Wine lista para usar (una «botella»), para programas y juegos que necesitan ajustes especiales."
+  },
+  "winboat": {
+   "name": "WinBoat",
+   "description": "Ejecuta el propio Windows en segundo plano y muestra los programas de Windows como ventanas normales en este escritorio, para programas que Wine no puede ejecutar (Office, aplicaciones de Adobe, ...). Necesitas tu propia imagen de instalación y licencia de Windows, 4 GB de memoria libre y 32 GB de espacio en disco."
+  },
+  "edge": {
+   "name": "Microsoft Edge",
+   "description": "El navegador de Microsoft, desde el propio repositorio de Microsoft (se actualiza con el sistema). Waterfox sigue siendo el navegador predeterminado."
+  },
+  "teams": {
+   "name": "Microsoft Teams",
+   "description": "Teams for Linux: una aplicación de escritorio no oficial para Microsoft Teams, con notificaciones, uso compartido de pantalla e icono en el área de notificación."
+  },
+  "onlyoffice": {
+   "name": "ONLYOFFICE",
+   "description": "Un paquete de oficina que se ve y funciona como Microsoft Office y mantiene intactos los archivos de Word, Excel y PowerPoint."
+  },
+  "onedrive": {
+   "name": "OneDrive",
+   "description": "Mantiene carpetas sincronizadas con tu Microsoft OneDrive, con OneDriveGUI para iniciar sesión, elegir carpetas y ver el progreso desde el área de notificación."
+  },
+  "active-directory": {
+   "name": "Active Directory y directiva de grupo",
+   "description": "Une este equipo a un dominio de Windows para que las personas inicien sesión con sus cuentas del trabajo, y aplica la directiva de grupo del dominio (adsys). Después, abre «Unirse a un dominio» desde el menú Inicio."
+  },
+  "live-wallpapers": {
+   "name": "Fondos de pantalla animados",
+   "description": "Usa videos como fondo de escritorio (Smart Video Wallpaper Reborn): se pausa cuando una ventana cubre el escritorio o cuando se usa la batería. Elígelo en Fondo de escritorio > Tipo de fondo de pantalla."
+  },
+  "waydroid": {
+   "name": "Waydroid",
+   "description": "Ejecuta aplicaciones de Android en ventanas en el escritorio, usando un sistema Android completo en un contenedor. Descarga Android (aproximadamente 1 GB) la primera vez que lo abres."
+  },
+  "google-play": {
+   "name": "Google Play para aplicaciones de Android",
+   "description": "Configura el Android de Waydroid con Google Play para que puedas instalar aplicaciones desde Play Store (descarga aproximadamente 1 GB). Google te pide que registres el dispositivo una vez: abre «Registrar Google Play» desde el menú Inicio."
+  },
+  "app-discord": {
+   "name": "Discord",
+   "description": "Chat de voz, video y texto para comunidades de jugadores y amigos."
+  },
+  "app-spotify": {
+   "name": "Spotify",
+   "description": "Música y podcasts."
+  },
+  "app-chrome": {
+   "name": "Google Chrome",
+   "description": "El navegador web de Google."
+  },
+  "app-zoom": {
+   "name": "Zoom",
+   "description": "Reuniones en video."
+  },
+  "app-slack": {
+   "name": "Slack",
+   "description": "Chat de equipo para el trabajo."
+  },
+  "app-telegram": {
+   "name": "Telegram",
+   "description": "Mensajería con grupos y canales."
+  },
+  "app-signal": {
+   "name": "Signal",
+   "description": "Mensajería privada y cifrada."
+  },
+  "app-element": {
+   "name": "Element",
+   "description": "Chat seguro en Matrix."
+  },
+  "app-vlc": {
+   "name": "VLC",
+   "description": "Reproduce casi cualquier archivo de video o audio, DVD o transmisión."
+  },
+  "app-gimp": {
+   "name": "GIMP",
+   "description": "Edición de fotos y manipulación de imágenes."
+  },
+  "app-krita": {
+   "name": "Krita",
+   "description": "Pintura digital e ilustración."
+  },
+  "app-kdenlive": {
+   "name": "Kdenlive",
+   "description": "Edición de video."
+  },
+  "app-blender": {
+   "name": "Blender",
+   "description": "Modelado 3D, animación y renderizado."
+  },
+  "app-vscode": {
+   "name": "Visual Studio Code",
+   "description": "El editor de código de Microsoft."
+  },
+  "app-obsidian": {
+   "name": "Obsidian",
+   "description": "Notas y base de conocimientos en archivos Markdown simples."
+  },
+  "app-bitwarden": {
+   "name": "Bitwarden",
+   "description": "Administrador de contraseñas."
+  },
+  "app-qbittorrent": {
+   "name": "qBittorrent",
+   "description": "Descargas BitTorrent."
+  },
+  "app-easyeffects": {
+   "name": "Easy Effects",
+   "description": "Ecualizador y efectos de audio para altavoces, auriculares y micrófonos."
+  },
+  "containers": {
+   "name": "Distrobox",
+   "description": "Ejecuta aplicaciones de otras distribuciones de Linux (Arch, Fedora, ...) como si estuvieran instaladas aquí, usando contenedores de Podman."
+  },
+  "virtual-machines": {
+   "name": "Máquinas virtuales",
+   "description": "Virtual Machine Manager: ejecuta Windows u otros sistemas en una ventana (KVM)."
+  },
+  "app-tools": {
+   "name": "Herramientas de administración de aplicaciones",
+   "description": "Flatseal (a qué puede acceder cada aplicación Flatpak), Warehouse (administra las aplicaciones Flatpak y sus datos) y Gear Lever (agrega programas AppImage al menú Inicio)."
+  },
+  "mission-center": {
+   "name": "Mission Center",
+   "description": "Una vista al estilo del Administrador de tareas de la CPU, la memoria, los discos, la red, las tarjetas gráficas y las aplicaciones en ejecución."
+  },
+  "hardinfo": {
+   "name": "HardInfo",
+   "description": "Información detallada sobre el hardware de este equipo y pruebas de rendimiento."
+  }
+ }
+}

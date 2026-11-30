@@ -136,19 +136,67 @@ ids = [p["name"] for g in n["groups"] for sg in g["subgroups"] for p in sg["pack
 assert "steam" in ids and "wine" in ids and "xpadneo" in ids, ids
 rec = [sg["name"] for g in n["groups"] for sg in g["subgroups"] if sg["selected"]]
 assert rec == ["Recommended drivers", "Media codecs and Microsoft fonts", "Update apps automatically"], rec
-snap = yaml.safe_load(open("/etc/calamares/modules/pkgselect_snap_context.conf"))
-assert "packages.thunderbirdButton" not in snap, snap
+# Kubuntu's own install options page is replaced; its options are on the Features page
+assert "pkgselect" not in pages, pages
+assert not [j for j in jobs if "pkgselect" in j], jobs
+assert n["groups"][0]["name"] == "Installation options", n["groups"][0]
+assert {"installer:updates", "installer:minimal"} <= set(ids), ids
+job = yaml.safe_load(open("/etc/calamares/modules/victoriosfeatures.conf"))
+assert any("purge remove" in c for c in job["minimal"]), job
+assert any("full-upgrade" in c for c in job["updates"]), job
+# VictoriOS branding
+assert s["branding"] == "victorios", s["branding"]
+b = yaml.safe_load(open("/etc/calamares/branding/victorios/branding.desc"))
+assert b["strings"]["productName"] == "VictoriOS", b["strings"]
+import os
+for f in ("show.qml", "logo.png", "icon.png", "welcome.png"):
+    assert os.path.getsize(f"/etc/calamares/branding/victorios/{f}") > 0, f
 print("pages:", pages)
-print("features page:", len(ids), "features in", len(n["groups"]), "groups")
+print("features page:", len(ids), "entries in", len(n["groups"]), "groups")
 EOF
 }
 check_installer
 
+step "themes: the originals, the Victorious themes, Victorious Ten as the default"
+for d in /usr/share/plasma/look-and-feel/com.github.yeyushengfan258.We10XOS-dark \
+         /usr/share/plasma/look-and-feel/com.github.yeyushengfan258.Win11OS-light \
+         /usr/share/plasma/desktoptheme/Win7OS /usr/share/icons/We10X /usr/share/icons/Win11 \
+         /usr/share/icons/Win10OS-cursors /usr/share/sddm/themes/We10XOS-dark; do
+    [ -e "$d" ] || fail "community theme part missing: $d"
+done
+for id in ten eleven seven; do
+    lf=/usr/share/plasma/look-and-feel/org.victorios.$id
+    [ -f "$lf/metadata.json" ] && [ -f "$lf/contents/defaults" ] && [ -f "$lf/contents/splash/Splash.qml" ] \
+        && [ -s "$lf/contents/previews/fullscreenpreview.jpg" ] || fail "Victorious theme $id incomplete"
+    grep -qx "ButtonsOnRight=IAX" "$lf/contents/defaults" || fail "$id: window buttons not on the right"
+    grep -qx "ButtonsOnLeft=M" "$lf/contents/defaults" || fail "$id: buttons left"
+done
+grep -qx "Theme=Victorious-Ten" /usr/share/plasma/look-and-feel/org.victorios.ten/contents/defaults || fail "Ten icons"
+grep -q "^Inherits=We10X," /usr/share/icons/Victorious-Ten/index.theme || fail "Ten icons inherit"
+grep -q "VictoriOS flag" /usr/share/icons/Victorious-Ten/places/scalable/start-here.svg || fail "Ten start-here"
+[ -s /usr/share/wallpapers/Victorious-Ten/contents/images/1920x1080.png ] || fail "Ten wallpaper"
+grep -q "^background=background.png" /usr/share/sddm/themes/Victorious-Ten/theme.conf || fail "Ten login background"
+# the originals stay untouched: their own buttons-on-the-left defaults are still theirs
+grep -qx "ButtonsOnLeft=XAI" /usr/share/plasma/look-and-feel/com.github.yeyushengfan258.We10XOS-dark/contents/defaults \
+    || fail "an original theme was modified"
+check_defaults() {
+    grep -qx "LookAndFeelPackage=org.victorios.ten" /etc/xdg/kdeglobals || fail "default global theme: $(cat /etc/xdg/kdeglobals)"
+    grep -qx "ColorScheme=We10XOSLight" /etc/xdg/kdeglobals || fail "default colors"
+    grep -qx "Theme=Victorious-Ten" /etc/xdg/kdeglobals || fail "default icons"
+    grep -qx "BrowserApplication=net.waterfox.waterfox.desktop" /etc/xdg/kdeglobals || fail "browser default lost"
+    grep -qx "ButtonsOnRight=IAX" /etc/xdg/kwinrc || fail "default window buttons: $(cat /etc/xdg/kwinrc)"
+    grep -qx "theme=We10XOS-light" /etc/xdg/Kvantum/kvantum.kvconfig || fail "default Kvantum style"
+    grep -qx "Current=Victorious-Ten" /etc/sddm.conf.d/zz-victorios-theme.conf || fail "default login screen"
+    grep -q "Victorious-Ten" /usr/libexec/victorios/default-wallpaper || fail "default wallpaper"
+}
+check_defaults
+
 step "hooks can run twice"
-for name in 10-apt-sources.sh 20-snap-seed.sh 40-flathub.sh 45-default-browser.sh 50-branding.sh 55-features.sh; do
+for name in 10-apt-sources.sh 20-snap-seed.sh 40-flathub.sh 45-default-browser.sh 50-branding.sh 55-features.sh 60-themes.sh; do
     run_hook "$name"
 done
 check_installer
+check_defaults
 [ "$(dpkg-divert --list /usr/lib/os-release | wc -l)" -eq 1 ] || fail "os-release diverted twice"
 grep -q '^NAME="VictoriOS"' /etc/os-release || fail "os-release after second run"
 

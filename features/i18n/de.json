@@ -1,0 +1,250 @@
+{
+ "groups": {
+  "recommended": {
+   "name": "Empfohlen",
+   "description": "Treiber, Medienunterstützung und Updates. Standardmäßig aktiviert."
+  },
+  "games": {
+   "name": "Spiele",
+   "description": "Steam, Spiele-Launcher und Tools für mehr Leistung."
+  },
+  "controllers": {
+   "name": "Controller und Geräte",
+   "description": "Gamecontroller, Grafiktabletts, RGB-Beleuchtung, Docks und Fernseher."
+  },
+  "windows": {
+   "name": "Windows-Programme",
+   "description": "Windows-Programme ausführen sowie die Microsoft-Apps und -Dienste, die man erwartet."
+  },
+  "android": {
+   "name": "Android-Apps",
+   "description": "Android-Apps in Fenstern auf dem Desktop ausführen."
+  },
+  "apps": {
+   "name": "Apps",
+   "description": "Beliebte Apps von Flathub, bereit zur Installation."
+  },
+  "tools": {
+   "name": "Systemtools",
+   "description": "Container, virtuelle Maschinen und Tools zum Verwalten von Apps und System."
+  }
+ },
+ "features": {
+  "drivers": {
+   "name": "Empfohlene Treiber",
+   "description": "Installiert die Treiber, die dieser Computer braucht und die nicht Open Source sind, z. B. für NVIDIA-Grafik oder manche WLAN-Karten (ubuntu-drivers). Wird erneut ausgeführt, wenn Sie es später einschalten, z. B. nach dem Einbau einer Grafikkarte."
+  },
+  "nvidia-open": {
+   "name": "Offene NVIDIA-Kernelmodule",
+   "description": "Verwendet die Open-Source-Kernelmodule von NVIDIA statt der geschlossenen, ansonsten mit demselben NVIDIA-Treiber. Von NVIDIA empfohlen für die GeForce RTX 20-Serie (Turing) und neuer; ältere Karten benötigen die geschlossenen Module. Beim Ausschalten wird wieder zurückgewechselt. Wird nur auf Computern mit NVIDIA-Grafik angezeigt."
+  },
+  "codecs": {
+   "name": "Mediencodecs und Microsoft-Schriftarten",
+   "description": "Spielt MP3, H.264, HEVC und andere gängige Formate ab und fügt Arial, Times New Roman und die anderen Microsoft-Basisschriftarten hinzu, damit Dokumente richtig aussehen. Mit der Auswahl akzeptieren Sie die Lizenz der Microsoft-Basisschriftarten."
+  },
+  "auto-updates": {
+   "name": "Apps automatisch aktualisieren",
+   "description": "Aktualisiert Flatpak-Apps einmal täglich im Hintergrund, so wie es bei Snap-Apps bereits geschieht. (Sicherheitsupdates für das System werden in jedem Fall automatisch installiert.)"
+  },
+  "steam": {
+   "name": "Steam",
+   "description": "Valves Spieleshop und Launcher, mit Proton zum Spielen von Windows-Spielen und den Geräteregeln für Steam-Controller und VR-Headsets. Mit der Auswahl akzeptieren Sie den Steam-Nutzungsvertrag."
+  },
+  "gaming-tools": {
+   "name": "Gaming-Tools",
+   "description": "GameMode (mehr Leistung, während ein Spiel läuft), MangoHud (Overlay für FPS und Temperatur), Gamescope (Valves Spiele-Compositor: Auflösungsskalierung, Bildratenbegrenzung, HDR), vkBasalt (Schärfen und andere Effekte) und GOverlay zum Einrichten."
+  },
+  "lutris": {
+   "name": "Lutris",
+   "description": "Eine gemeinsame Bibliothek für Spiele von GOG, Epic, Ubisoft, EA, Battle.net, Emulatoren und mehr, jeweils mit Installationsskripten."
+  },
+  "heroic": {
+   "name": "Heroic Games Launcher",
+   "description": "Spiele aus Ihren Bibliotheken bei Epic Games, GOG und Amazon Prime Gaming spielen."
+  },
+  "protonup": {
+   "name": "ProtonUp-Qt",
+   "description": "Installiert und aktualisiert Proton-GE und andere Kompatibilitätstools für Steam, Lutris und Heroic."
+  },
+  "obs": {
+   "name": "OBS Studio mit Spielaufnahme",
+   "description": "Bildschirm und Spiele aufnehmen und streamen. Enthält die OBS-Spielaufnahme (obs-vkcapture), die Vulkan- und OpenGL-Spiele direkt aufnimmt: Fügen Sie in OBS „Spielaufnahme“ hinzu und starten Sie das Spiel mit obs-gamecapture (in Steam: obs-gamecapture %command% als Startoption)."
+  },
+  "sunshine": {
+   "name": "Sunshine-Spielestreaming",
+   "description": "Streamen Sie Spiele und den Desktop von diesem Computer auf einen Fernseher, ein Smartphone, ein Tablet oder einen anderen PC mit der App Moonlight. Richten Sie es nach dem Einschalten unter https://localhost:47990 ein; es startet, wenn Sie sich anmelden."
+  },
+  "lact": {
+   "name": "LACT-Grafikkartensteuerung",
+   "description": "Lüfterkurven, Taktraten, Leistungslimits und Übertakten für Grafikkarten von AMD, NVIDIA und Intel sowie Informationen darüber."
+  },
+  "xpadneo": {
+   "name": "Xbox-Bluetooth-Controller (xpadneo)",
+   "description": "Volle Unterstützung für Xbox One- und Series-Controller über Bluetooth: Vibration, Trigger, Akkustand und richtige Tastenbelegung. Der Treiber wird für Ihren Kernel erstellt; bei aktiviertem sicherem Start werden Sie beim nächsten Neustart möglicherweise aufgefordert, einen Schlüssel zu registrieren."
+  },
+  "xone": {
+   "name": "Xbox Wireless Adapter (xone)",
+   "description": "Treiber für den Xbox Wireless Adapter für Windows von Microsoft und für kabelgebundene Xbox One- und Series-Controller, mit xpad-noone, damit ältere Xbox- und Xbox 360-Controller weiterhin funktionieren. Lädt die Firmware des Adapters von Microsoft herunter (es gelten die Nutzungsbedingungen von Microsoft)."
+  },
+  "input-remapper": {
+   "name": "Input Remapper",
+   "description": "Tasten an Mäusen, Tastaturen und Controllern neu belegen, für jedes Gerät einzeln."
+  },
+  "opentabletdriver": {
+   "name": "OpenTabletDriver",
+   "description": "Grafiktablett-Treiber für Wacom, Huion, XP-Pen, Gaomon und viele mehr: Druck, Tastenbelegung und Bereichseinstellungen, in jeder App gleich. Startet bei der Anmeldung."
+  },
+  "openrgb": {
+   "name": "OpenRGB",
+   "description": "RGB-Beleuchtung von Mainboards, Arbeitsspeicher, Grafikkarten, Tastaturen und Mäusen vieler Marken in einer App steuern."
+  },
+  "openrazer": {
+   "name": "OpenRazer",
+   "description": "Treiber für Razer-Tastaturen, -Mäuse und -Headsets (Beleuchtung, DPI, Akku). Der Treiber wird für Ihren Kernel erstellt."
+  },
+  "displaylink": {
+   "name": "DisplayLink-Docks und -Adapter",
+   "description": "Treiber für USB-Docks und Bildschirmadapter mit DisplayLink-Chips, aus dem eigenen Repository von Synaptics. Der Treiber wird für Ihren Kernel erstellt. Mit der Auswahl akzeptieren Sie die DisplayLink-Lizenz von Synaptics."
+  },
+  "hdmi-cec": {
+   "name": "TV-Steuerung (HDMI-CEC)",
+   "description": "Schaltet den Fernseher aus, wenn dieser Computer in den Energiesparmodus wechselt, und wieder ein, wenn er reaktiviert wird, und schaltet den Fernseher auf diesen Computer um – bei Grafikkarten und Adaptern mit HDMI-CEC."
+  },
+  "wine": {
+   "name": "Wine",
+   "description": "Viele Windows-Programme (.exe und .msi) direkt ausführen: einfach doppelklicken wie unter Windows. Enthält Winetricks für zusätzliche Windows-Komponenten."
+  },
+  "bottles": {
+   "name": "Bottles",
+   "description": "Hält jedes Windows-Programm in einer eigenen, fertig eingerichteten Wine-Umgebung (einer „Flasche“) – für Programme und Spiele, die besondere Einstellungen brauchen."
+  },
+  "winboat": {
+   "name": "WinBoat",
+   "description": "Führt Windows selbst im Hintergrund aus und zeigt Windows-Programme als normale Fenster auf diesem Desktop an – für Programme, die Wine nicht ausführen kann (Office, Adobe-Apps, ...). Benötigt ein eigenes Windows-Installationsabbild und eine eigene Windows-Lizenz, 4 GB freien Arbeitsspeicher und 32 GB Speicherplatz."
+  },
+  "edge": {
+   "name": "Microsoft Edge",
+   "description": "Der Browser von Microsoft, aus dem eigenen Repository von Microsoft (wird mit dem System aktualisiert). Waterfox bleibt der Standardbrowser."
+  },
+  "teams": {
+   "name": "Microsoft Teams",
+   "description": "Teams for Linux: eine inoffizielle Desktop-App für Microsoft Teams, mit Benachrichtigungen, Bildschirmfreigabe und Symbol im Infobereich."
+  },
+  "onlyoffice": {
+   "name": "ONLYOFFICE",
+   "description": "Eine Office-Suite, die wie Microsoft Office aussieht und funktioniert und Word-, Excel- und PowerPoint-Dateien unverändert lässt."
+  },
+  "onedrive": {
+   "name": "OneDrive",
+   "description": "Hält Ordner mit Ihrem Microsoft OneDrive synchron, mit OneDriveGUI zum Anmelden, Auswählen von Ordnern und Anzeigen des Fortschritts im Infobereich."
+  },
+  "active-directory": {
+   "name": "Active Directory und Gruppenrichtlinien",
+   "description": "Fügen Sie diesen Computer einer Windows-Domäne hinzu, damit sich Benutzer mit ihren Arbeitskonten anmelden, und wenden Sie die Gruppenrichtlinien der Domäne an (adsys). Öffnen Sie danach „Einer Domäne beitreten“ im Startmenü."
+  },
+  "live-wallpapers": {
+   "name": "Animierte Hintergrundbilder",
+   "description": "Videos als Desktophintergrund verwenden (Smart Video Wallpaper Reborn): pausiert, wenn ein Fenster den Desktop verdeckt, und im Akkubetrieb. Auswählbar unter Desktophintergrund > Hintergrundbildtyp."
+  },
+  "waydroid": {
+   "name": "Waydroid",
+   "description": "Führt Android-Apps in Fenstern auf dem Desktop aus, mit einem vollständigen Android-System in einem Container. Lädt beim ersten Öffnen Android herunter (ca. 1 GB)."
+  },
+  "google-play": {
+   "name": "Google Play für Android-Apps",
+   "description": "Richtet das Android von Waydroid mit Google Play ein, damit Sie Apps aus dem Play Store installieren können (Download von ca. 1 GB). Google verlangt, dass Sie das Gerät einmalig registrieren: Öffnen Sie „Google Play registrieren“ im Startmenü."
+  },
+  "app-discord": {
+   "name": "Discord",
+   "description": "Sprach-, Video- und Textchat für Gaming-Communitys und Freunde."
+  },
+  "app-spotify": {
+   "name": "Spotify",
+   "description": "Musik und Podcasts."
+  },
+  "app-chrome": {
+   "name": "Google Chrome",
+   "description": "Der Webbrowser von Google."
+  },
+  "app-zoom": {
+   "name": "Zoom",
+   "description": "Videobesprechungen."
+  },
+  "app-slack": {
+   "name": "Slack",
+   "description": "Teamchat für die Arbeit."
+  },
+  "app-telegram": {
+   "name": "Telegram",
+   "description": "Messaging mit Gruppen und Kanälen."
+  },
+  "app-signal": {
+   "name": "Signal",
+   "description": "Private, verschlüsselte Nachrichten."
+  },
+  "app-element": {
+   "name": "Element",
+   "description": "Sicherer Chat über Matrix."
+  },
+  "app-vlc": {
+   "name": "VLC",
+   "description": "Spielt fast jede Video- oder Audiodatei, DVD und jeden Stream ab."
+  },
+  "app-gimp": {
+   "name": "GIMP",
+   "description": "Fotobearbeitung und Bildmanipulation."
+  },
+  "app-krita": {
+   "name": "Krita",
+   "description": "Digitales Malen und Illustration."
+  },
+  "app-kdenlive": {
+   "name": "Kdenlive",
+   "description": "Videobearbeitung."
+  },
+  "app-blender": {
+   "name": "Blender",
+   "description": "3D-Modellierung, Animation und Rendering."
+  },
+  "app-vscode": {
+   "name": "Visual Studio Code",
+   "description": "Der Code-Editor von Microsoft."
+  },
+  "app-obsidian": {
+   "name": "Obsidian",
+   "description": "Notizen und Wissensdatenbank in einfachen Markdown-Dateien."
+  },
+  "app-bitwarden": {
+   "name": "Bitwarden",
+   "description": "Passwort-Manager."
+  },
+  "app-qbittorrent": {
+   "name": "qBittorrent",
+   "description": "BitTorrent-Downloads."
+  },
+  "app-easyeffects": {
+   "name": "Easy Effects",
+   "description": "Equalizer und Audioeffekte für Lautsprecher, Kopfhörer und Mikrofone."
+  },
+  "containers": {
+   "name": "Distrobox",
+   "description": "Apps aus anderen Linux-Distributionen (Arch, Fedora, ...) so ausführen, als wären sie hier installiert, mithilfe von Podman-Containern."
+  },
+  "virtual-machines": {
+   "name": "Virtuelle Maschinen",
+   "description": "Virtual Machine Manager: Windows oder andere Systeme in einem Fenster ausführen (KVM)."
+  },
+  "app-tools": {
+   "name": "Tools zur App-Verwaltung",
+   "description": "Flatseal (worauf jede Flatpak-App zugreifen darf), Warehouse (Flatpak-Apps und ihre Daten verwalten) und Gear Lever (AppImage-Programme zum Startmenü hinzufügen)."
+  },
+  "mission-center": {
+   "name": "Mission Center",
+   "description": "Eine Ansicht im Stil des Task-Managers für CPU, Arbeitsspeicher, Datenträger, Netzwerk, Grafikkarten und laufende Apps."
+  },
+  "hardinfo": {
+   "name": "HardInfo",
+   "description": "Ausführliche Informationen über die Hardware dieses Computers sowie Benchmarks."
+  }
+ }
+}

@@ -108,6 +108,8 @@ find /lib/modules -name 'hid-xpadneo.ko*' | grep -q . || fail "hid-xpadneo modul
 apply enable xone
 expect xone on
 find /lib/modules -name 'xone_dongle.ko*' | grep -q . || fail "xone modules not built"
+find /lib/modules -name 'xpad-noone.ko*' | grep -q . || fail "xpad-noone (Xbox 360 controllers) not built"
+grep -qx xpad-noone /etc/modules-load.d/xpad-noone.conf || fail "xpad-noone not loaded at boot"
 ls /lib/firmware/xone_dongle_*.bin >/dev/null || fail "xone firmware missing"
 apply disable xone
 expect xone off
@@ -118,5 +120,77 @@ find /lib/modules -name 'hid-xpadneo.ko*' | grep -q . && fail "hid-xpadneo left 
 step "features that can't be turned off say so"
 victorios-features disable drivers >/tmp/f.log 2>&1 && fail "drivers turned off"
 grep -q "can't be turned off" /tmp/f.log || fail "$(cat /tmp/f.log)"
+
+step "release .deb feature (LACT): checksum-checked, installed, service on; removed again"
+apply enable lact
+expect lact on
+installed lact || fail "lact not installed"
+systemctl -q is-enabled lactd.service || fail "lactd not enabled"
+apply disable lact
+expect lact off
+installed lact && fail "lact still installed"
+
+step "TV control (HDMI-CEC), live wallpapers"
+apply enable hdmi-cec
+expect hdmi-cec on
+[ -x /usr/lib/systemd/system-sleep/victorios-cec ] || fail "CEC sleep hook"
+apply enable live-wallpapers
+expect live-wallpapers on
+python3 -c 'import json; d=json.load(open("/usr/share/plasma/wallpapers/luisbocanegra.smart.video.wallpaper.reborn/metadata.json")); assert d["KPackageStructure"] == "Plasma/Wallpaper"' \
+    || fail "video wallpaper plugin"
+apply disable live-wallpapers
+expect live-wallpapers off
+
+step "OBS game capture: obs-vkcapture built and installed for system games, then removed"
+sh /usr/share/victorios/features/scripts/obs-vkcapture.sh install >/tmp/vk.log 2>&1 || { tail -30 /tmp/vk.log; fail "obs-vkcapture build"; }
+[ -x /usr/bin/obs-gamecapture ] || fail "obs-gamecapture missing"
+ls /usr/share/vulkan/implicit_layer.d/*obs* >/dev/null 2>&1 || fail "Vulkan capture layer missing"
+sh /usr/share/victorios/features/scripts/obs-vkcapture.sh remove
+[ ! -e /usr/bin/obs-gamecapture ] || fail "obs-gamecapture left behind"
+
+step "needs, hardware and translations (a small offline catalog)"
+cat="$(mktemp -d)"
+mkdir -p "$cat/scripts"
+cp /usr/share/victorios/features/scripts/lib.sh "$cat/scripts/"
+for s in base addon gpu; do
+    # shellcheck disable=SC2016 # the $ belong to the script being written
+    printf '#!/bin/sh\nm=/tmp/feat-%s\ncase "$1" in install) touch $m ;; remove) rm -f $m ;; status) [ -e $m ] ;; esac\n' "$s" > "$cat/scripts/$s.sh"
+done
+cat > "$cat/catalog.json" <<'EOF'
+{"groups": [{"id": "g", "name": "Group", "description": "A group"}],
+ "features": [
+  {"id": "base", "group": "g", "name": "Base", "description": "Base feature", "script": "base", "offline": true},
+  {"id": "addon", "group": "g", "name": "Add-on", "description": "Needs base", "script": "addon", "offline": true, "needs": ["base"]},
+  {"id": "gpu", "group": "g", "name": "GPU", "description": "Only with NVIDIA", "script": "gpu", "offline": true, "requires": "nvidia"}
+ ]}
+EOF
+mkdir -p "$cat/i18n"
+echo '{"groups": {"g": {"name": "Gruppe"}}, "features": {"base": {"name": "Basis"}}}' > "$cat/i18n/de.json"
+f() { VICTORIOS_FEATURES_DIR="$cat" VICTORIOS_FEATURES_STATE="$cat/state" victorios-features "$@"; }
+f enable addon >/tmp/f.log 2>&1 || { cat /tmp/f.log; fail "enable addon"; }
+[ -e /tmp/feat-base ] && [ -e /tmp/feat-addon ] || fail "turning on addon didn't turn on what it needs"
+f disable base >/tmp/f.log 2>&1 || { cat /tmp/f.log; fail "disable base"; }
+[ ! -e /tmp/feat-addon ] && [ ! -e /tmp/feat-base ] || fail "turning off base didn't turn off what needs it"
+VICTORIOS_FEATURES_HARDWARE='' f enable gpu >/tmp/f.log 2>&1 || { cat /tmp/f.log; fail "enable gpu"; }
+[ ! -e /tmp/feat-gpu ] || fail "a hardware feature was turned on without the hardware"
+grep -q "skipped" /tmp/f.log || fail "no skip message: $(cat /tmp/f.log)"
+VICTORIOS_FEATURES_HARDWARE=nvidia f enable gpu >/dev/null 2>&1
+[ -e /tmp/feat-gpu ] || fail "hardware feature not turned on with the hardware"
+VICTORIOS_FEATURES_HARDWARE='' LANG=de_DE.UTF-8 f list --json | python3 -c '
+import json, sys
+d = json.load(sys.stdin)
+names = {r["id"]: r["name"] for r in d["features"]}
+avail = {r["id"]: r["available"] for r in d["features"]}
+assert names["base"] == "Basis" and names["addon"] == "Add-on", names
+assert d["groups"][0]["name"] == "Gruppe", d["groups"]
+assert avail == {"base": True, "addon": True, "gpu": False}, avail
+' || fail "translations or hardware flags in list --json"
+LANG=pt_BR.UTF-8 victorios-features list --json | python3 -c '
+import json, sys
+tr = json.load(open("/usr/share/victorios/features/i18n/pt_BR.json"))
+d = json.load(sys.stdin)
+steam = [r for r in d["features"] if r["id"] == "steam"][0]
+assert steam["description"] == tr["features"]["steam"]["description"], steam
+' || fail "the real catalog isn't translated"
 
 printf '\nALL OK\n'

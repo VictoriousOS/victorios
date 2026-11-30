@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Register Google Play
+Comment=Register Waydroid's Android with Google so Google Play works
+Exec=victorios-register-google-play
+Icon=waydroid
+Categories=System;

@@ -23,25 +23,45 @@ Gaming, drivers, Windows programs and Android apps are optional features, in the
 
 | Group | Features |
 |---|---|
-| Recommended (on by default) | recommended drivers (`ubuntu-drivers`: NVIDIA, Wi-Fi), media codecs and Microsoft core fonts, daily Flatpak updates |
-| Games | Steam, gaming tools (GameMode, MangoHud, Gamescope, vkBasalt, GOverlay), Lutris, Heroic, ProtonUp-Qt, OBS Studio |
-| Controllers and peripherals | xpadneo (Xbox controllers over Bluetooth), xone (Xbox Wireless Adapter), Input Remapper, OpenRGB, OpenRazer |
-| Windows programs | Wine with Winetricks, Bottles, Microsoft Edge, ONLYOFFICE, OneDrive sync |
-| Android apps | Waydroid |
+| Recommended | recommended drivers (`ubuntu-drivers`: NVIDIA, Wi-Fi), media codecs and Microsoft core fonts, daily Flatpak updates (all on by default); NVIDIA's open kernel modules (shown only on NVIDIA computers) |
+| Games | Steam, gaming tools (GameMode, MangoHud, Gamescope, vkBasalt, GOverlay), Lutris, Heroic, ProtonUp-Qt, OBS Studio with game capture (obs-vkcapture), Sunshine game streaming, LACT graphics card control |
+| Controllers and devices | xpadneo (Xbox controllers over Bluetooth), xone with xpad-noone (Xbox Wireless Adapter; Xbox 360 controllers keep working), Input Remapper, OpenTabletDriver, OpenRGB, OpenRazer, DisplayLink docks, TV control (HDMI-CEC) |
+| Windows programs | Wine with Winetricks, Bottles, WinBoat, Microsoft Edge, Teams, ONLYOFFICE, OneDrive with OneDriveGUI, Active Directory join with Group Policy (adsys), live wallpapers |
+| Android apps | Waydroid, Google Play for Waydroid |
+| Apps | 18 popular Flathub apps (Discord, Spotify, Chrome, Zoom, VLC, GIMP, VS Code, ...) |
 | System tools | Distrobox, virtual machines (virt-manager), Flatseal / Warehouse / Gear Lever, Mission Center, HardInfo |
 
-The gaming and controller set follows what [Bazzite](https://bazzite.gg) ships, where Ubuntu has it. The Windows and Android set covers what Winux offers, using free software and no paid add-ons.
+The gaming and controller set follows what [Bazzite](https://bazzite.gg) ships, where Ubuntu has it. The Windows and Android set covers what Winux offers, using free software and no paid add-ons. Feature names and descriptions are translated into Spanish, Brazilian Portuguese, German and French (`features/i18n/`).
 
 How it works ([`features/`](features)):
-- **The list:** `features/catalog.json` describes every feature: its apt packages (from Ubuntu, or from a repo it adds after checking the key's fingerprint), its Flathub apps, and an optional script in `features/scripts/`.
+- **The list:** `features/catalog.json` describes every feature: its apt packages (from Ubuntu, or from a repo it adds after checking the key's fingerprint), release `.deb` packages pinned by SHA-256, its Flathub apps, and an optional script in `features/scripts/`. A feature can need another (Google Play needs Waydroid) or be only for some hardware (NVIDIA).
 - **The command:** `victorios-features` turns features on and off. Turning one off removes only what turning it on added, so packages you already had stay.
-- **The drivers:** xpadneo and xone are built with DKMS from pinned, checksummed release tarballs, for every installed kernel.
-- **The installer page:** a Calamares `netinstall` instance generated from the catalog. A small job module (`features/calamares/main.py`) takes the picks out of the package list and passes them to `victorios-features`.
+- **The drivers:** xpadneo, xone and xpad-noone are built with DKMS from pinned, checksummed sources, for every installed kernel.
+- **The installer page:** a Calamares `netinstall` instance generated from the catalog. It replaces Kubuntu's own install options page: "Download updates while installing" and "Minimal installation" move onto it and run Kubuntu's own commands. A small job module (`features/calamares/main.py`) takes the picks out of the package list and passes them to `victorios-features`.
 - **The offline queue:** features that need the internet wait in a queue when it isn't reachable. A timer retries them after boot, then hourly.
 
-Not included yet: the sched-ext CPU schedulers (Bazzite builds them itself; Ubuntu has no package), DisplayLink, Sunshine and WinBoat.
+Not included yet: Bazzite's Game Mode (booting into Steam), handheld support and its sched-ext CPU schedulers.
 
-Planned next: the Start Menu, UAC and Setup packages (`../winnux-*`, being renamed to VictoriOS), the Control Panel and VictoriOS Hub packages in the ISO, the boot splash, installer slideshow and wallpaper, and the "Import from Windows" first-boot tool.
+## Themes
+
+VictoriOS looks like Windows 10 out of the box, with its own flag where Windows has the Windows logo. There are three Victorious themes, and the community themes they are based on are installed too; the VictoriOS Hub's **Themes** section switches between them (as does System Settings > Global Theme).
+
+| Theme | Based on | Look |
+|---|---|---|
+| **Victorious Ten** (default) | We10XOS | a dark taskbar with light windows |
+| Victorious Eleven | Win11OS | light, rounded |
+| Victorious 7 | Win7OS | glassy blue taskbar and frames |
+
+- **The originals** ([`config/themes.conf`](config/themes.conf)): We10XOS, Win11OS and Win7OS (Plasma), the We10X and Win11 icons and two cursor sets, all by yeyushengfan258 (GPL-3.0), pinned by commit and checksum and installed as their authors publish them.
+- **The Victorious themes** ([`themes/`](themes)) take each original's colors, panel, window frames and widget style and change what carries the Windows flag:
+  - the wallpaper ([`themes/wallpapers/`](themes/wallpapers), made with Z-Image Turbo)
+  - the Start button and logo icons (a small icon theme that inherits the original's and adds the flag)
+  - the login screen (a copy of We10XOS's, with our wallpaper and flag)
+  - the startup screen
+- **Window buttons** are on the right, in Windows' order. (The originals put them on the left, Mac-style.)
+- **Installer:** Kubuntu's installer runs with VictoriOS branding: logo, colors and a slideshow drawn in QML ([`installer/branding/`](installer/branding)).
+
+Planned next: the Start Menu, UAC and Setup packages (`../winnux-*`, being renamed to VictoriOS), the boot splash, and the "Import from Windows" first-boot tool.
 
 ## How the build works
 
@@ -57,11 +77,12 @@ The live session and the Calamares installer are Kubuntu's own. The build stops 
 |---|---|
 | `10-apt-sources.sh` | adds Mozilla's apt repo (checking the key fingerprint) and the mozillateam PPA, and pins Firefox and Thunderbird to them |
 | `20-snap-seed.sh` | takes the Firefox and Thunderbird snaps out of the first-boot snap seed. snapd and all other seeded snaps stay. |
-| `30-packages.sh` | installs `config/packages.add`, purges `config/packages.remove`, and installs any `.deb` in `packages/` |
+| `30-packages.sh` | installs `config/packages.add`, purges `config/packages.remove`, and installs any `.deb` in `packages/` (`build.sh` builds `victorios-features` and, from the repos next to this one, the Control Panel and the VictoriOS Hub into it) |
 | `40-flathub.sh` | adds Flathub as a system-wide Flatpak remote |
 | `45-default-browser.sh` | installs Waterfox from Flathub and makes it the default browser (`/etc/xdg/kdeglobals`, `/etc/xdg/mimeapps.list`, `x-www-browser`); mail links go to the Thunderbird .deb |
 | `50-branding.sh` | VictoriOS `os-release`, diverted with `dpkg-divert` so `base-files` upgrades keep it |
-| `55-features.sh` | installs `victorios-features`, and adds the Features page and its job to Kubuntu's installer. It also takes the Thunderbird snap out of Kubuntu's own install options. |
+| `55-features.sh` | adds the Features page (in place of Kubuntu's install options page), its job and VictoriOS branding to Kubuntu's installer |
+| `60-themes.sh` | installs the community themes, builds the Victorious themes, and makes Victorious Ten the default (global theme, Kvantum style, login screen, startup screen, wallpaper) |
 | `90-cleanup.sh` | clears apt caches |
 
 Settings live in `config/victorios.conf`. Package lists are in `config/packages.add` and `config/packages.remove`.
@@ -80,7 +101,7 @@ sudo sh build.sh                      # downloads the newest Kubuntu 26.04.x ISO
 sudo sh build.sh --iso kubuntu.iso    # or use one you already have
 
 # Anywhere with Docker (Windows, macOS):
-docker run --rm --privileged -v "$PWD:/src" -w /src ubuntu:26.04 sh build.sh
+docker run --rm --privileged -v "$PWD/..:/w" -w /w/victorios ubuntu:26.04 sh build.sh
 ```
 
 The result is `out/victorios-<version>-amd64.iso` plus a `.sha256`. The work happens in `/var/tmp/victorios-build` (set `WORK` to change it). That has to be a Linux filesystem, so inside Docker it stays on the container's own disk, never on a Windows or macOS bind mount.

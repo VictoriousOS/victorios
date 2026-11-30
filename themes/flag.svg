@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- The VictoriOS flag: a four-pointed star in a small constellation. Used for the Start
+       button (start-here) and the logos of the Victorious themes. -->
+  <defs>
+    <radialGradient id="star" cx="42%" cy="36%" r="70%">
+      <stop offset="0" stop-color="#fffbe8"/><stop offset=".45" stop-color="#f5c66b"/><stop offset="1" stop-color="#c58a1f"/>
+    </radialGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#f5c66b" stop-opacity=".55"/><stop offset="1" stop-color="#f5c66b" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <circle cx="64" cy="64" r="60" fill="url(#glow)"/>
+  <g stroke="#b9c6ff" stroke-opacity=".75" stroke-width="3" stroke-linecap="round" fill="none">
+    <path d="M18 104 L40 84 M88 44 L110 22 M64 64 L104 98"/>
+  </g>
+  <g fill="#e8ecff"><circle cx="18" cy="104" r="5"/><circle cx="40" cy="84" r="4"/><circle cx="110" cy="22" r="5.5"/><circle cx="104" cy="98" r="4"/></g>
+  <path d="M64 14 L74 54 L114 64 L74 74 L64 114 L54 74 L14 64 L54 54 Z" fill="url(#star)"/>
+</svg>
