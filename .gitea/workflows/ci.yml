@@ -1,7 +1,8 @@
 name: ci
 
 # Every push / PR: shellcheck all scripts, then run every hook in a clean container of the
-# base release (tests/hooks-test.sh). Needs a runner with Docker; --privileged is for Flatpak.
+# base release (tests/hooks-test.sh) and turn real features on and off (tests/features-test.sh).
+# Needs a runner with Docker; --privileged is for Flatpak and the offline network namespace.
 # The full ISO build (build.sh) is not run here: it downloads ~5 GB and needs ~25 GB of disk.
 
 on:
@@ -18,7 +19,10 @@ jobs:
         uses: actions/checkout@v4
 
       - name: shellcheck
-        run: docker run --rm -v "$PWD:/src:ro" -w /src koalaman/shellcheck:stable -x -s sh build.sh hooks/*.sh tests/*.sh
+        run: docker run --rm -v "$PWD:/src:ro" -w /src koalaman/shellcheck:stable -x -s sh build.sh hooks/*.sh tests/*.sh features/build-deb.sh features/scripts/*.sh
 
       - name: Hooks in Ubuntu 26.04
         run: docker run --rm --privileged -v "$PWD:/src:ro" ubuntu:26.04 sh /src/tests/hooks-test.sh
+
+      - name: Features in Ubuntu 26.04 (real installs, DKMS drivers)
+        run: docker run --rm --privileged -v "$PWD:/src:ro" ubuntu:26.04 sh /src/tests/features-test.sh

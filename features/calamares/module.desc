@@ -1,0 +1,7 @@
+# The installer job that turns on the features picked on the Features page
+# (netinstall@victorios). Runs before the packages module.
+---
+type: "job"
+name: "victoriosfeatures"
+interface: "python"
+script: "main.py"

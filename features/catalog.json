@@ -1,0 +1,179 @@
+{
+  "comment": "VictoriOS optional features. Used by the installer's Features page, `victorios-features` and the VictoriOS Hub app. A feature is a set of apt packages (from Ubuntu, or from a repo it adds), Flathub apps and/or a script in scripts/<id>.sh (install | remove | status). Turning one off removes only what turning it on added.",
+  "groups": [
+    {"id": "recommended", "name": "Recommended", "description": "Drivers, media support and updates. On by default."},
+    {"id": "games", "name": "Games", "description": "Steam, game launchers and tools for better performance."},
+    {"id": "controllers", "name": "Controllers and peripherals", "description": "Drivers and tools for game controllers, RGB lighting and gaming mice and keyboards."},
+    {"id": "windows", "name": "Windows programs", "description": "Run Windows programs, and the Microsoft-compatible apps people expect."},
+    {"id": "android", "name": "Android apps", "description": "Run Android apps in windows on the desktop."},
+    {"id": "tools", "name": "System tools", "description": "Containers, virtual machines and tools for managing apps and the system."}
+  ],
+  "features": [
+    {
+      "id": "drivers", "restart": true, "group": "recommended", "default": true, "removable": false,
+      "name": "Recommended drivers",
+      "description": "Installs the drivers this computer needs that aren't open source, such as NVIDIA graphics or some Wi-Fi cards (ubuntu-drivers). Runs again when you turn it on later, e.g. after adding a graphics card.",
+      "script": "drivers"
+    },
+    {
+      "id": "codecs", "group": "recommended", "default": true,
+      "name": "Media codecs and Microsoft fonts",
+      "description": "Plays MP3, H.264, HEVC and other common formats, and adds Arial, Times New Roman and the other Microsoft core fonts so documents look right. Choosing it accepts the Microsoft core fonts license.",
+      "apt": ["kubuntu-restricted-extras"],
+      "debconf": ["ttf-mscorefonts-installer msttcorefonts/accepted-mscorefonts-eula boolean true"]
+    },
+    {
+      "id": "auto-updates", "group": "recommended", "default": true,
+      "name": "Update apps automatically",
+      "description": "Updates Flatpak apps once a day in the background, like Snap apps already are. (Security updates for the system install automatically either way.)",
+      "script": "auto-updates"
+    },
+    {
+      "id": "steam", "group": "games",
+      "name": "Steam",
+      "description": "Valve's game store and launcher, with Proton to play Windows games, and the device rules for Steam controllers and VR headsets. Choosing it accepts the Steam Subscriber Agreement.",
+      "apt": ["steam-installer", "steam-devices"], "i386": true,
+      "debconf": ["steam steam/question select I AGREE", "steam steam/license note ", "steam steam/purge note "]
+    },
+    {
+      "id": "gaming-tools", "group": "games",
+      "name": "Gaming tools",
+      "description": "GameMode (more performance while a game runs), MangoHud (FPS and temperature overlay), Gamescope (Valve's game compositor: resolution scaling, frame limits, HDR), vkBasalt (sharpening and other effects) and GOverlay to set them up.",
+      "apt": ["gamemode", "mangohud", "gamescope", "vkbasalt", "goverlay"]
+    },
+    {
+      "id": "lutris", "group": "games",
+      "name": "Lutris",
+      "description": "One library for games from GOG, Epic, Ubisoft, EA, Battle.net, emulators and more, with install scripts for each.",
+      "apt": ["lutris"]
+    },
+    {
+      "id": "heroic", "group": "games",
+      "name": "Heroic Games Launcher",
+      "description": "Plays your Epic Games, GOG and Amazon Prime Gaming libraries.",
+      "flatpak": ["com.heroicgameslauncher.hgl"]
+    },
+    {
+      "id": "protonup", "group": "games",
+      "name": "ProtonUp-Qt",
+      "description": "Installs and updates Proton-GE and other compatibility tools for Steam, Lutris and Heroic.",
+      "flatpak": ["net.davidotek.pupgui2"]
+    },
+    {
+      "id": "obs", "group": "games",
+      "name": "OBS Studio",
+      "description": "Record and stream your screen and games.",
+      "apt": ["obs-studio"]
+    },
+    {
+      "id": "xpadneo", "restart": true, "group": "controllers",
+      "name": "Xbox Bluetooth controllers (xpadneo)",
+      "description": "Full support for Xbox One and Series controllers over Bluetooth: rumble, triggers, battery level and correct button mapping. The driver is built for your kernel; with Secure Boot on, you may be asked to enroll a key at the next restart.",
+      "script": "xpadneo"
+    },
+    {
+      "id": "xone", "restart": true, "group": "controllers",
+      "name": "Xbox Wireless Adapter (xone)",
+      "description": "Driver for Microsoft's Xbox Wireless Adapter for Windows and for wired Xbox One and Series controllers. It downloads the adapter's firmware from Microsoft (Microsoft's terms of use apply). Older wired Xbox 360 controllers don't work while it is on.",
+      "script": "xone"
+    },
+    {
+      "id": "input-remapper", "group": "controllers",
+      "name": "Input Remapper",
+      "description": "Remap buttons on mice, keyboards and controllers, per device.",
+      "apt": ["input-remapper"]
+    },
+    {
+      "id": "openrgb", "group": "controllers",
+      "name": "OpenRGB",
+      "description": "Control RGB lighting on motherboards, RAM, graphics cards, keyboards and mice from many brands in one app.",
+      "apt": ["openrgb"]
+    },
+    {
+      "id": "openrazer", "restart": true, "group": "controllers",
+      "name": "OpenRazer",
+      "description": "Drivers for Razer keyboards, mice and headsets (lighting, DPI, battery). The driver is built for your kernel.",
+      "apt": ["openrazer-meta"], "script": "openrazer"
+    },
+    {
+      "id": "wine", "group": "windows",
+      "name": "Wine",
+      "description": "Run many Windows programs (.exe and .msi) directly: double-click them like on Windows. Includes Winetricks for extra Windows components.",
+      "apt": ["wine", "wine32:i386", "winetricks"], "i386": true
+    },
+    {
+      "id": "bottles", "group": "windows",
+      "name": "Bottles",
+      "description": "Keeps each Windows program in its own ready-made Wine setup (a \"bottle\") for programs and games that need special settings.",
+      "flatpak": ["com.usebottles.bottles"]
+    },
+    {
+      "id": "edge", "group": "windows",
+      "name": "Microsoft Edge",
+      "description": "Microsoft's browser, from Microsoft's own repository (updates with the system). Waterfox stays the default browser.",
+      "apt": ["microsoft-edge-stable"],
+      "repo": {
+        "name": "microsoft-edge",
+        "uris": "https://packages.microsoft.com/repos/edge",
+        "suites": "stable", "components": "main", "architectures": "amd64",
+        "key": "https://packages.microsoft.com/keys/microsoft.asc",
+        "fingerprint": "BC528686B50D79E339D3721CEB3E94ADBE1229CF"
+      }
+    },
+    {
+      "id": "onlyoffice", "group": "windows",
+      "name": "ONLYOFFICE",
+      "description": "An office suite that looks and works like Microsoft Office and keeps Word, Excel and PowerPoint files intact.",
+      "flatpak": ["org.onlyoffice.desktopeditors"]
+    },
+    {
+      "id": "onedrive", "group": "windows",
+      "name": "OneDrive sync",
+      "description": "Keeps a folder in sync with your Microsoft OneDrive (the open source onedrive client; sign in by running onedrive once in a terminal).",
+      "apt": ["onedrive"]
+    },
+    {
+      "id": "waydroid", "group": "android",
+      "name": "Waydroid",
+      "description": "Runs Android apps in windows on the desktop, using a full Android system in a container. Downloads Android (about 1 GB) the first time you open it.",
+      "apt": ["waydroid"],
+      "repo": {
+        "name": "waydroid",
+        "uris": "https://repo.waydro.id",
+        "suites": "{codename}", "components": "main", "architectures": "amd64",
+        "key": "https://repo.waydro.id/waydroid.gpg",
+        "fingerprint": "7CE0331F71E0A238BB1002D70E406D181DCEE19C"
+      }
+    },
+    {
+      "id": "containers", "group": "tools",
+      "name": "Distrobox",
+      "description": "Run apps from other Linux distributions (Arch, Fedora, ...) as if they were installed here, using Podman containers.",
+      "apt": ["distrobox", "podman"]
+    },
+    {
+      "id": "virtual-machines", "restart": true, "group": "tools",
+      "name": "Virtual machines",
+      "description": "Virtual Machine Manager: run Windows or other systems in a window (KVM).",
+      "apt": ["virt-manager"], "script": "virtual-machines"
+    },
+    {
+      "id": "app-tools", "group": "tools",
+      "name": "App management tools",
+      "description": "Flatseal (what each Flatpak app may access), Warehouse (manage Flatpak apps and their data) and Gear Lever (add AppImage programs to the Start menu).",
+      "flatpak": ["com.github.tchx84.Flatseal", "io.github.flattool.Warehouse", "it.mijorus.gearlever"]
+    },
+    {
+      "id": "mission-center", "group": "tools",
+      "name": "Mission Center",
+      "description": "A Task Manager-style view of CPU, memory, disks, network, graphics cards and running apps.",
+      "flatpak": ["io.missioncenter.MissionCenter"]
+    },
+    {
+      "id": "hardinfo", "group": "tools",
+      "name": "HardInfo",
+      "description": "Detailed information about this computer's hardware, and benchmarks.",
+      "apt": ["hardinfo2"]
+    }
+  ]
+}

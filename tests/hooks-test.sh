@@ -33,6 +33,13 @@ snaps:
 EOF
 for f in snapd_27710 firefox_8763 core24_1643 thunderbird_1228; do : > "$seed/snaps/$f.snap"; done
 
+step "Kubuntu's installer configuration, as on the ISO"
+apt-get update -qq >/dev/null
+(cd /tmp && apt-get download -qq calamares-settings-kubuntu calamares-settings-ubuntu-common-data >/dev/null)
+for d in /tmp/calamares-settings-*.deb; do dpkg-deb -x "$d" /tmp/calamares-root; done
+cp -r /tmp/calamares-root/etc/calamares /etc/calamares
+grep -q pkgselect /etc/calamares/settings.conf || fail "unexpected Kubuntu settings.conf"
+
 step "hooks"
 for hook in "$VICTORIOS_SRC"/hooks/[0-9]*.sh; do
     name=$(basename "$hook")
@@ -107,10 +114,41 @@ print("python-apt template:", d.source_template.description)
 add-apt-repository -y -n ppa:git-core/ppa >/tmp/ppa.log 2>&1 || { cat /tmp/ppa.log; fail "add-apt-repository"; }
 add-apt-repository -y -r -n ppa:git-core/ppa >/dev/null 2>&1 || fail "add-apt-repository --remove"
 
+step "features: package and the installer's Features page"
+command -v victorios-features >/dev/null || fail "victorios-features not installed"
+victorios-features list >/tmp/features.txt || fail "victorios-features list"
+grep -q " steam " /tmp/features.txt || fail "steam not listed: $(cat /tmp/features.txt)"
+systemctl -q is-enabled victorios-features-pending.timer || fail "retry timer not enabled"
+[ -f /usr/lib/calamares/modules/victoriosfeatures/main.py ] || fail "Calamares job module missing"
+check_installer() {
+    python3 -I - <<'EOF' || fail "installer configuration"
+import yaml
+s = yaml.safe_load(open("/etc/calamares/settings.conf"))
+pages = [x["show"] for x in s["sequence"] if "show" in x][0]
+jobs = [x["exec"] for x in s["sequence"] if "exec" in x][0]
+assert pages.count("netinstall@victorios") == 1, pages
+assert pages.index("netinstall@victorios") < pages.index("partition"), pages
+assert jobs.count("victoriosfeatures") == 1 and jobs.index("victoriosfeatures") < jobs.index("packages"), jobs
+assert [i for i in s["instances"] if i["id"] == "victorios"] == [
+    {"id": "victorios", "module": "netinstall", "config": "netinstall_victorios.conf"}], s["instances"]
+n = yaml.safe_load(open("/etc/calamares/modules/netinstall_victorios.conf"))
+ids = [p["name"] for g in n["groups"] for sg in g["subgroups"] for p in sg["packages"]]
+assert "steam" in ids and "wine" in ids and "xpadneo" in ids, ids
+rec = [sg["name"] for g in n["groups"] for sg in g["subgroups"] if sg["selected"]]
+assert rec == ["Recommended drivers", "Media codecs and Microsoft fonts", "Update apps automatically"], rec
+snap = yaml.safe_load(open("/etc/calamares/modules/pkgselect_snap_context.conf"))
+assert "packages.thunderbirdButton" not in snap, snap
+print("pages:", pages)
+print("features page:", len(ids), "features in", len(n["groups"]), "groups")
+EOF
+}
+check_installer
+
 step "hooks can run twice"
-for name in 10-apt-sources.sh 20-snap-seed.sh 40-flathub.sh 45-default-browser.sh 50-branding.sh; do
+for name in 10-apt-sources.sh 20-snap-seed.sh 40-flathub.sh 45-default-browser.sh 50-branding.sh 55-features.sh; do
     run_hook "$name"
 done
+check_installer
 [ "$(dpkg-divert --list /usr/lib/os-release | wc -l)" -eq 1 ] || fail "os-release diverted twice"
 grep -q '^NAME="VictoriOS"' /etc/os-release || fail "os-release after second run"
 

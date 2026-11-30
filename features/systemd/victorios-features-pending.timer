@@ -1,0 +1,9 @@
+[Unit]
+Description=Retry the queued VictoriOS features (at boot, then hourly)
+
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=1h
+
+[Install]
+WantedBy=timers.target

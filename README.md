@@ -17,7 +17,31 @@ VictoriOS is a *remix*: stock Kubuntu with its own settings and packages on top,
 
 All three ways of installing software (apt, snap and Flatpak) work and show up together in Discover.
 
-Planned next: the Start Menu, UAC and Setup packages (`../winnux-*`, being renamed to VictoriOS), the boot splash, installer slideshow and wallpaper, and the "Import from Windows" first-boot tool.
+## Optional features
+
+Gaming, drivers, Windows programs and Android apps are optional features, in the spirit of Windows' "Turn Windows features on or off". The installer has a **Features** page for them. After installing, the **VictoriOS Hub** app turns them on or off ([`../victorios-hub`](../victorios-hub)), and it opens as the welcome screen at first logon.
+
+| Group | Features |
+|---|---|
+| Recommended (on by default) | recommended drivers (`ubuntu-drivers`: NVIDIA, Wi-Fi), media codecs and Microsoft core fonts, daily Flatpak updates |
+| Games | Steam, gaming tools (GameMode, MangoHud, Gamescope, vkBasalt, GOverlay), Lutris, Heroic, ProtonUp-Qt, OBS Studio |
+| Controllers and peripherals | xpadneo (Xbox controllers over Bluetooth), xone (Xbox Wireless Adapter), Input Remapper, OpenRGB, OpenRazer |
+| Windows programs | Wine with Winetricks, Bottles, Microsoft Edge, ONLYOFFICE, OneDrive sync |
+| Android apps | Waydroid |
+| System tools | Distrobox, virtual machines (virt-manager), Flatseal / Warehouse / Gear Lever, Mission Center, HardInfo |
+
+The gaming and controller set follows what [Bazzite](https://bazzite.gg) ships, where Ubuntu has it. The Windows and Android set covers what Winux offers, using free software and no paid add-ons.
+
+How it works ([`features/`](features)):
+- **The list:** `features/catalog.json` describes every feature: its apt packages (from Ubuntu, or from a repo it adds after checking the key's fingerprint), its Flathub apps, and an optional script in `features/scripts/`.
+- **The command:** `victorios-features` turns features on and off. Turning one off removes only what turning it on added, so packages you already had stay.
+- **The drivers:** xpadneo and xone are built with DKMS from pinned, checksummed release tarballs, for every installed kernel.
+- **The installer page:** a Calamares `netinstall` instance generated from the catalog. A small job module (`features/calamares/main.py`) takes the picks out of the package list and passes them to `victorios-features`.
+- **The offline queue:** features that need the internet wait in a queue when it isn't reachable. A timer retries them after boot, then hourly.
+
+Not included yet: the sched-ext CPU schedulers (Bazzite builds them itself; Ubuntu has no package), DisplayLink, Sunshine and WinBoat.
+
+Planned next: the Start Menu, UAC and Setup packages (`../winnux-*`, being renamed to VictoriOS), the Control Panel and VictoriOS Hub packages in the ISO, the boot splash, installer slideshow and wallpaper, and the "Import from Windows" first-boot tool.
 
 ## How the build works
 
@@ -37,6 +61,7 @@ The live session and the Calamares installer are Kubuntu's own. The build stops 
 | `40-flathub.sh` | adds Flathub as a system-wide Flatpak remote |
 | `45-default-browser.sh` | installs Waterfox from Flathub and makes it the default browser (`/etc/xdg/kdeglobals`, `/etc/xdg/mimeapps.list`, `x-www-browser`); mail links go to the Thunderbird .deb |
 | `50-branding.sh` | VictoriOS `os-release`, diverted with `dpkg-divert` so `base-files` upgrades keep it |
+| `55-features.sh` | installs `victorios-features`, and adds the Features page and its job to Kubuntu's installer. It also takes the Thunderbird snap out of Kubuntu's own install options. |
 | `90-cleanup.sh` | clears apt caches |
 
 Settings live in `config/victorios.conf`. Package lists are in `config/packages.add` and `config/packages.remove`.
@@ -73,13 +98,30 @@ This runs every hook in a clean Ubuntu 26.04 container, with a fake snap seed sh
 - Flathub and the Discover backends are set up
 - Waterfox is installed and is the default for web pages and links
 - `os-release` and its diversion are correct
+- the installer gets the Features page before the disk page, and its job runs before the packages are installed (checked against Kubuntu 26.04's real Calamares configuration)
 - hooks can safely run twice
 
-The Gitea workflow in `.gitea/workflows/ci.yml` runs shellcheck and this test on every push. It needs a runner with Docker.
+```sh
+docker run --rm --privileged -v "$PWD:/src:ro" ubuntu:26.04 sh /src/tests/features-test.sh
+```
+
+This one turns real features on and off and checks each kind:
+- apt packages, keeping the ones that were already installed
+- a repo the feature adds (Microsoft Edge)
+- Flathub apps
+- scripts
+- the offline queue (using a network namespace without a network)
+- the installer's job module
+- the xpadneo and xone drivers, built with DKMS against Ubuntu 26.04's kernel
+
+It needs the internet and takes several minutes.
+
+The Gitea workflow in `.gitea/workflows/ci.yml` runs shellcheck and both tests on every push. It needs a runner with Docker.
 
 ## Status
 
-- The hooks pass `tests/hooks-test.sh` in Ubuntu 26.04.
+- The hooks pass `tests/hooks-test.sh` and the features pass `tests/features-test.sh` in Ubuntu 26.04.
+- The Features page has been checked only as configuration. The installer itself hasn't been run with it yet, because that needs the ISO.
 - `build.sh` has **not yet produced a full ISO**, and no ISO has been booted, either in a VM or on hardware.
 
 ## Trademarks

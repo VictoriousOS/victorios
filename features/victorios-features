@@ -1,0 +1,444 @@
+#!/usr/bin/python3
+# SPDX-License-Identifier: MIT
+"""Turn VictoriOS features on or off.
+
+  victorios-features list [--json]            every feature and whether it is on
+  victorios-features enable ID...             turn features on (root)
+  victorios-features disable ID...            turn features off (root)
+  victorios-features apply ID... [--queue-offline]
+                                              turn on/off: ID turns on, -ID turns off; with
+                                              --queue-offline, changes that need the internet
+                                              wait in the queue when it isn't reachable
+  victorios-features queue [ID|-ID]...        add changes to the queue (root)
+  victorios-features apply-pending            carry out the queue (root; at boot, and hourly)
+  victorios-features pending                  print the queue
+  victorios-features netinstall-config        the installer's Features page (Calamares netinstall)
+
+A feature (catalog.json) is apt packages, possibly from a repo it adds, Flathub apps and/or
+a script (scripts/<id>.sh install|remove|status). Turning one off removes only what turning
+it on added; packages that were already installed stay. Progress goes to stdout as lines
+"@ <feature> <percent> <text>" for the VictoriOS Hub; everything else is a log.
+"""
+import fcntl
+import json
+import os
+import socket
+import subprocess
+import sys
+import time
+
+HERE = os.environ.get("VICTORIOS_FEATURES_DIR", "/usr/share/victorios/features")
+STATE = os.environ.get("VICTORIOS_FEATURES_STATE", "/var/lib/victorios/features")
+PENDING = os.path.join(STATE, "pending.json")
+KEYRINGS = "/etc/apt/keyrings"
+SOURCES = "/etc/apt/sources.list.d"
+FLATHUB = "flathub"
+APT_ENV = dict(os.environ, DEBIAN_FRONTEND="noninteractive", NEEDRESTART_MODE="a")
+
+
+class Failure(Exception):
+    pass
+
+
+# ----------------------------------------------------------------------------- catalog
+def catalog():
+    with open(os.path.join(HERE, "catalog.json"), encoding="utf-8") as f:
+        data = json.load(f)
+    feats = {f["id"]: f for f in data["features"]}
+    return data["groups"], feats
+
+
+def needs_network(f):
+    return bool(f.get("apt") or f.get("flatpak") or f.get("repo") or f.get("script") in
+                ("drivers", "xone", "xpadneo"))
+
+
+# ----------------------------------------------------------------------------- probes
+def run(cmd, check=True, quiet=False, env=None, **kw):
+    if not quiet:
+        print("+", " ".join(cmd), flush=True)
+    r = subprocess.run(cmd, env=env, **kw)
+    if check and r.returncode != 0:
+        raise Failure(f"{cmd[0]} failed (exit {r.returncode})")
+    return r
+
+
+def dpkg_installed(pkgs):
+    """The subset of pkgs (name or name:arch) that is installed."""
+    if not pkgs:
+        return set()
+    r = subprocess.run(["dpkg-query", "-W", "-f=${binary:Package} ${Status}\n"] + list(pkgs),
+                       capture_output=True, text=True)
+    have = set()
+    for line in r.stdout.splitlines():
+        name, _, status = line.partition(" ")
+        if status.endswith("ok installed"):
+            have.add(name)
+            have.add(name.split(":")[0])         # "wine32:i386" and "steam-installer" alike
+    return {p for p in pkgs if p in have}
+
+
+def flatpak_installed(ids):
+    if not ids or not has_cmd("flatpak"):
+        return set()
+    r = subprocess.run(["flatpak", "list", "--system", "--app", "--columns=application"],
+                       capture_output=True, text=True)
+    have = set(r.stdout.split())
+    return {i for i in ids if i in have}
+
+
+def has_cmd(name):
+    return any(os.access(os.path.join(d, name), os.X_OK) for d in os.environ.get("PATH", "").split(":"))
+
+
+def script(f, action, check=True):
+    path = os.path.join(HERE, "scripts", f["script"] + ".sh")
+    return run(["/bin/sh", path, action], check=check, quiet=action == "status",
+               env=APT_ENV, capture_output=action == "status")
+
+
+def status(f):
+    """on | off | partial"""
+    parts = []
+    if f.get("apt"):
+        parts.append(len(dpkg_installed(f["apt"])) / len(f["apt"]))
+    if f.get("flatpak"):
+        parts.append(len(flatpak_installed(f["flatpak"])) / len(f["flatpak"]))
+    if f.get("script"):
+        parts.append(1.0 if script(f, "status", check=False).returncode == 0 else 0.0)
+    if parts and all(p == 1.0 for p in parts):
+        return "on"
+    return "partial" if any(parts) else "off"
+
+
+def online(hosts=("archive.ubuntu.com", "dl.flathub.org")):
+    for h in hosts:
+        try:
+            socket.create_connection((h, 443), timeout=6).close()
+            return True
+        except OSError:
+            pass
+    return False
+
+
+# ----------------------------------------------------------------------------- state
+def record_path(fid):
+    return os.path.join(STATE, fid + ".json")
+
+
+def load_record(fid):
+    try:
+        with open(record_path(fid), encoding="utf-8") as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return {}
+
+
+def save_record(fid, rec):
+    os.makedirs(STATE, exist_ok=True)
+    tmp = record_path(fid) + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(rec, f, indent=1)
+    os.replace(tmp, record_path(fid))
+
+
+def load_pending():
+    try:
+        with open(PENDING, encoding="utf-8") as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return {"enable": [], "disable": []}
+
+
+def save_pending(p):
+    os.makedirs(STATE, exist_ok=True)
+    if not p["enable"] and not p["disable"]:
+        if os.path.exists(PENDING):
+            os.remove(PENDING)
+        return
+    with open(PENDING + ".tmp", "w", encoding="utf-8") as f:
+        json.dump(p, f, indent=1)
+    os.replace(PENDING + ".tmp", PENDING)
+
+
+class Lock:
+    def __enter__(self):
+        os.makedirs(STATE, exist_ok=True)
+        self.f = open(os.path.join(STATE, ".lock"), "w")
+        fcntl.flock(self.f, fcntl.LOCK_EX)
+        return self
+
+    def __exit__(self, *a):
+        self.f.close()
+
+
+# ----------------------------------------------------------------------------- actions
+def progress(fid, pct, text):
+    print(f"@ {fid} {pct} {text}", flush=True)
+
+
+def codename():
+    with open("/etc/os-release", encoding="utf-8") as f:
+        for line in f:
+            if line.startswith(("UBUNTU_CODENAME=", "VERSION_CODENAME=")):
+                return line.split("=", 1)[1].strip().strip('"')
+    raise Failure("no codename in /etc/os-release")
+
+
+def add_repo(repo):
+    """Fetch the repo's key, check its fingerprint, write a deb822 source. True if added."""
+    name = repo["name"]
+    src = os.path.join(SOURCES, f"victorios-{name}.sources")
+    keyfile = os.path.join(KEYRINGS, f"victorios-{name}.asc")
+    if os.path.exists(src):
+        return False
+    os.makedirs(KEYRINGS, exist_ok=True)
+    key = subprocess.run(["curl", "-fsSL", repo["key"]], capture_output=True, check=False)
+    if key.returncode != 0:
+        raise Failure(f"couldn't download the key for {name}")
+    home = subprocess.run(["mktemp", "-d"], capture_output=True, text=True).stdout.strip()
+    try:
+        show = subprocess.run(["gpg", "--homedir", home, "-q", "--show-keys", "--with-colons"],
+                              input=key.stdout, capture_output=True)
+    finally:
+        subprocess.run(["rm", "-rf", home])
+    fprs = [line.split(b":")[9].decode() for line in show.stdout.splitlines() if line.startswith(b"fpr:")]
+    if repo["fingerprint"] not in fprs:
+        raise Failure(f"the key for {name} has an unexpected fingerprint {fprs}")
+    with open(keyfile, "wb") as f:
+        f.write(key.stdout)
+    os.chmod(keyfile, 0o644)
+    with open(src, "w", encoding="utf-8") as f:
+        f.write("# Added by victorios-features; removed when the feature is turned off.\n"
+                "Types: deb\n"
+                f"URIs: {repo['uris']}\n"
+                f"Suites: {repo['suites'].format(codename=codename())}\n"
+                f"Components: {repo['components']}\n"
+                f"Architectures: {repo['architectures']}\n"
+                f"Signed-By: {keyfile}\n")
+    return True
+
+
+def remove_repo(repo):
+    for p in (os.path.join(SOURCES, f"victorios-{repo['name']}.sources"),
+              os.path.join(KEYRINGS, f"victorios-{repo['name']}.asc")):
+        if os.path.exists(p):
+            os.remove(p)
+
+
+def enable(f):
+    fid = f["id"]
+    rec = load_record(fid)
+    progress(fid, 0, "Preparing")
+    if f.get("i386"):
+        foreign = subprocess.run(["dpkg", "--print-foreign-architectures"], capture_output=True, text=True).stdout.split()
+        if "i386" not in foreign:
+            run(["dpkg", "--add-architecture", "i386"])
+    if f.get("repo") and add_repo(f["repo"]):
+        rec["repo"] = True
+        save_record(fid, rec)
+    if f.get("debconf"):
+        run(["debconf-set-selections"], input="\n".join(f["debconf"]) + "\n", text=True)
+    if f.get("apt"):
+        missing = [p for p in f["apt"] if p not in dpkg_installed(f["apt"])]
+        if missing:
+            progress(fid, 10, "Downloading packages")
+            run(["apt-get", "update", "-q"], env=APT_ENV)
+            progress(fid, 30, "Installing packages")
+            run(["apt-get", "install", "-y", "-q"] + missing, env=APT_ENV)
+            rec["apt"] = sorted(set(rec.get("apt", [])) | set(missing))
+            save_record(fid, rec)
+    if f.get("flatpak"):
+        missing = [a for a in f["flatpak"] if a not in flatpak_installed(f["flatpak"])]
+        if missing:
+            progress(fid, 60, "Installing apps from Flathub")
+            run(["flatpak", "install", "--system", "-y", "--noninteractive", FLATHUB] + missing)
+            rec["flatpak"] = sorted(set(rec.get("flatpak", [])) | set(missing))
+            save_record(fid, rec)
+    if f.get("script"):
+        progress(fid, 80, "Setting up")
+        script(f, "install")
+        rec["script"] = True
+    rec["on"] = time.strftime("%Y-%m-%d %H:%M:%S")
+    save_record(fid, rec)
+    progress(fid, 100, "Done")
+
+
+def disable(f):
+    fid = f["id"]
+    if f.get("removable", True) is False:
+        raise Failure(f"{fid} can't be turned off")
+    rec = load_record(fid)
+    progress(fid, 0, "Removing")
+    if f.get("script"):
+        script(f, "remove")
+    if rec.get("flatpak"):
+        progress(fid, 30, "Removing apps")
+        have = sorted(flatpak_installed(rec["flatpak"]))
+        if have:
+            run(["flatpak", "uninstall", "--system", "-y", "--noninteractive"] + have)
+    if rec.get("apt"):
+        progress(fid, 60, "Removing packages")
+        have = sorted(dpkg_installed(rec["apt"]))
+        if have:
+            run(["apt-get", "purge", "-y", "-q"] + have, env=APT_ENV)
+            run(["apt-get", "autoremove", "-y", "-q"], env=APT_ENV)
+    if f.get("repo") and rec.get("repo"):
+        remove_repo(f["repo"])
+    if os.path.exists(record_path(fid)):
+        os.remove(record_path(fid))
+    progress(fid, 100, "Done")
+
+
+def apply(changes, feats, queue_offline=False):
+    """changes: ["id", "-id", ...]. Returns the number of failures."""
+    failures = 0
+    is_online = None
+    with Lock():
+        pending = load_pending()
+        for ch in changes:
+            off = ch.startswith("-")
+            fid = ch.lstrip("-+")
+            f = feats.get(fid)
+            if f is None:
+                print(f"unknown feature: {fid}", file=sys.stderr)
+                failures += 1
+                continue
+            if needs_network(f) and not off:
+                if is_online is None:
+                    is_online = online()
+                if not is_online and queue_offline:
+                    print(f"{fid}: no internet connection; queued", flush=True)
+                    progress(fid, 0, "Waiting for an internet connection")
+                    _queue(pending, fid, True)
+                    continue
+            try:
+                (disable if off else enable)(f)
+                _unqueue(pending, fid)
+            except Failure as e:
+                failures += 1
+                print(f"{fid}: {e}", file=sys.stderr, flush=True)
+                progress(fid, -1, str(e))
+                if queue_offline and not off:
+                    _queue(pending, fid, True)
+        save_pending(pending)
+    return failures
+
+
+def _queue(p, fid, on):
+    _unqueue(p, fid)
+    p["enable" if on else "disable"].append(fid)
+
+
+def _unqueue(p, fid):
+    for k in ("enable", "disable"):
+        if fid in p[k]:
+            p[k].remove(fid)
+
+
+# ----------------------------------------------------------------------------- installer
+def netinstall_config(groups, feats):
+    """Calamares netinstall: one group per feature group; each feature is a 'package'
+    (its id) that the victoriosfeatures job takes out of the package list and turns on."""
+    out = []
+    for g in groups:
+        members = [f for f in feats.values() if f["group"] == g["id"]]
+        if not members:
+            continue
+        defaults = [f for f in members if f.get("default")]
+        subgroups = []
+        for f in members:
+            subgroups.append({
+                "name": f["name"],
+                "description": f["description"],
+                "selected": bool(f.get("default")),
+                "critical": False,
+                "packages": [{"name": f["id"], "description": f["name"]}],
+            })
+        out.append({
+            "name": g["name"],
+            "description": g["description"],
+            "selected": len(defaults) == len(members),
+            "critical": False,
+            "expanded": g["id"] == "recommended",
+            "subgroups": subgroups,
+        })
+    return {
+        "groupsUrl": "local",
+        "required": False,
+        "label": {"sidebar": "Features", "title": "Choose the features to install. You can change them any time in the VictoriOS Hub."},
+        "groups": out,
+    }
+
+
+# ----------------------------------------------------------------------------- main
+def need_root():
+    if os.geteuid() != 0:
+        sys.exit("victorios-features: this needs root (use pkexec or sudo)")
+
+
+def main(argv):
+    if not argv or argv[0] in ("-h", "--help"):
+        print(__doc__)
+        return 0
+    groups, feats = catalog()
+    cmd, args = argv[0], argv[1:]
+    if cmd == "list":
+        pending = load_pending()
+        rows = []
+        for g in groups:
+            for f in (x for x in feats.values() if x["group"] == g["id"]):
+                row = {"id": f["id"], "group": g["id"], "group_name": g["name"], "name": f["name"],
+                       "description": f["description"], "default": bool(f.get("default")),
+                       "removable": f.get("removable", True), "restart": bool(f.get("restart")),
+                       "status": status(f),
+                       "pending": "on" if f["id"] in pending["enable"] else
+                                  "off" if f["id"] in pending["disable"] else None}
+                rows.append(row)
+        if "--json" in args:
+            json.dump({"groups": groups, "features": rows}, sys.stdout, indent=1)
+            print()
+        else:
+            for r in rows:
+                extra = f" (queued: {r['pending']})" if r["pending"] else ""
+                print(f"{r['status']:8} {r['id']:18} {r['name']}{extra}")
+        return 0
+    if cmd == "netinstall-config":
+        json.dump(netinstall_config(groups, feats), sys.stdout, indent=1)
+        print()
+        return 0
+    if cmd == "pending":
+        p = load_pending()
+        print(" ".join(p["enable"] + ["-" + i for i in p["disable"]]))
+        return 0
+    need_root()
+    if cmd in ("enable", "disable"):
+        changes = [("-" if cmd == "disable" else "") + i for i in args]
+        return 1 if apply(changes, feats) else 0
+    if cmd == "apply":
+        q = "--queue-offline" in args
+        return 1 if apply([a for a in args if a != "--queue-offline"], feats, queue_offline=q) else 0
+    if cmd == "queue":
+        with Lock():
+            p = load_pending()
+            for a in args:
+                if a.lstrip("-") not in feats:
+                    sys.exit(f"unknown feature: {a.lstrip('-')}")
+                _queue(p, a.lstrip("-"), not a.startswith("-"))
+            save_pending(p)
+        return 0
+    if cmd == "apply-pending":
+        p = load_pending()
+        changes = p["enable"] + ["-" + i for i in p["disable"]]
+        if not changes:
+            return 0
+        if not online():
+            print("no internet connection; leaving the queue for later")
+            return 0
+        return 1 if apply(changes, feats, queue_offline=True) else 0
+    print(__doc__, file=sys.stderr)
+    return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

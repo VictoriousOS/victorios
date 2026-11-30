@@ -1,0 +1,12 @@
+[Unit]
+Description=Turn on the VictoriOS features that were waiting for an internet connection
+Documentation=man:victorios-features(8)
+ConditionPathExists=/var/lib/victorios/features/pending.json
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/victorios-features apply-pending
+Nice=10
+IOSchedulingClass=idle
