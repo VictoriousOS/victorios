@@ -42,6 +42,16 @@ How it works ([`features/`](features)):
 
 Not included yet: Bazzite's Game Mode (booting into Steam), handheld support and its sched-ext CPU schedulers.
 
+## Taskbar and File Explorer
+
+- **The taskbar** is the Windows 10 one ([`../victorios-taskbar`](../victorios-taskbar)):
+  - Start, the search box, Task View, pinned and running apps, the notification area, the clock with the date, and the Show desktop strip;
+  - Windows-style buttons;
+  - Windows' right-click jump lists and Shift+right-click window menus.
+
+  The Victorious themes bring the matching taskbar: Windows 10's for Ten, Windows 11's (centered) for Eleven, and Windows 7's for 7.
+- **Winnux Explorer** ([`../../WinnuxFileExplorer`](../../WinnuxFileExplorer)) is the default file manager. Folders, the Start menu's places and the taskbar's pinned File Explorer open in it (`hooks/65-file-explorer.sh`). Dolphin stays installed.
+
 ## Themes
 
 VictoriOS looks like Windows 10 out of the box, with its own flag where Windows has the Windows logo. There are three Victorious themes, and the community themes they are based on are installed too; the VictoriOS Hub's **Themes** section switches between them (as does System Settings > Global Theme).
@@ -77,12 +87,13 @@ The live session and the Calamares installer are Kubuntu's own. The build stops 
 |---|---|
 | `10-apt-sources.sh` | adds Mozilla's apt repo (checking the key fingerprint) and the mozillateam PPA, and pins Firefox and Thunderbird to them |
 | `20-snap-seed.sh` | takes the Firefox and Thunderbird snaps out of the first-boot snap seed. snapd and all other seeded snaps stay. |
-| `30-packages.sh` | installs `config/packages.add`, purges `config/packages.remove`, and installs any `.deb` in `packages/` (`build.sh` builds `victorios-features` and, from the repos next to this one, the Control Panel and the VictoriOS Hub into it) |
+| `30-packages.sh` | installs `config/packages.add`, purges `config/packages.remove`, and installs any `.deb` in `packages/` (`build.sh` builds `victorios-features` and, from the repos next to this one, the Control Panel, the VictoriOS Hub and the taskbar into it, and copies in Winnux Explorer's newest `.deb` from `../../WinnuxFileExplorer/dist/linux/x64`) |
 | `40-flathub.sh` | adds Flathub as a system-wide Flatpak remote |
 | `45-default-browser.sh` | installs Waterfox from Flathub and makes it the default browser (`/etc/xdg/kdeglobals`, `/etc/xdg/mimeapps.list`, `x-www-browser`); mail links go to the Thunderbird .deb |
 | `50-branding.sh` | VictoriOS `os-release`, diverted with `dpkg-divert` so `base-files` upgrades keep it |
 | `55-features.sh` | adds the Features page (in place of Kubuntu's install options page), its job and VictoriOS branding to Kubuntu's installer |
-| `60-themes.sh` | installs the community themes, builds the Victorious themes, and makes Victorious Ten the default (global theme, Kvantum style, login screen, startup screen, wallpaper) |
+| `60-themes.sh` | installs the community themes, builds the Victorious themes, and makes Victorious Ten the default: global theme, Kvantum style, login screen, startup screen, and a desktop layout that sets the wallpaper and the Windows 10 taskbar |
+| `65-file-explorer.sh` | makes Winnux Explorer the default file manager when it's installed |
 | `90-cleanup.sh` | clears apt caches |
 
 Settings live in `config/victorios.conf`. Package lists are in `config/packages.add` and `config/packages.remove`.
@@ -101,7 +112,7 @@ sudo sh build.sh                      # downloads the newest Kubuntu 26.04.x ISO
 sudo sh build.sh --iso kubuntu.iso    # or use one you already have
 
 # Anywhere with Docker (Windows, macOS):
-docker run --rm --privileged -v "$PWD/..:/w" -w /w/victorios ubuntu:26.04 sh build.sh
+docker run --rm --privileged -v "$PWD/../..:/r" -w /r/winnux/victorios ubuntu:26.04 sh build.sh
 ```
 
 The result is `out/victorios-<version>-amd64.iso` plus a `.sha256`. The work happens in `/var/tmp/victorios-build` (set `WORK` to change it). That has to be a Linux filesystem, so inside Docker it stays on the container's own disk, never on a Windows or macOS bind mount.

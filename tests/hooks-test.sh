@@ -187,7 +187,9 @@ check_defaults() {
     grep -qx "ButtonsOnRight=IAX" /etc/xdg/kwinrc || fail "default window buttons: $(cat /etc/xdg/kwinrc)"
     grep -qx "theme=We10XOS-light" /etc/xdg/Kvantum/kvantum.kvconfig || fail "default Kvantum style"
     grep -qx "Current=Victorious-Ten" /etc/sddm.conf.d/zz-victorios-theme.conf || fail "default login screen"
-    grep -q "Victorious-Ten" /usr/libexec/victorios/default-wallpaper || fail "default wallpaper"
+    lay=/usr/share/plasma/look-and-feel/org.victorios.ten/contents/layouts/org.kde.plasma.desktop-layout.js
+    grep -q "Victorious-Ten/contents/images" "$lay" || fail "default wallpaper in the layout"
+    grep -q 'loadTemplate("org.victorios.taskbar.windows10")' "$lay" || fail "Windows 10 taskbar in the layout"
 }
 check_defaults
 

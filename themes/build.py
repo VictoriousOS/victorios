@@ -149,6 +149,23 @@ def build(theme, root):
     render(wall_src, lf / "contents/previews/preview.png", (600, 338))
     render(wall_src, lf / "contents/previews/fullscreenpreview.jpg", (1920, 1080), quality=88)
     render(wall_src, lf / "contents/previews/splash.png", (600, 338))
+    # the desktop layout for new users (and "Apply desktop layout" in System Settings): the
+    # theme's wallpaper, and its taskbar from victorios-taskbar (Plasma's default panel if
+    # that isn't installed)
+    (lf / "contents/layouts").mkdir(parents=True)
+    image = f"file:///usr/share/wallpapers/{dname}/contents/images/1920x1080.png"
+    (lf / "contents/layouts/org.kde.plasma.desktop-layout.js").write_text(
+        "// " + name + ": wallpaper and taskbar (themes/build.py)\n"
+        "var desktopsArray = desktopsForActivity(currentActivity());\n"
+        "for (var j = 0; j < desktopsArray.length; j++) {\n"
+        "    var d = desktopsArray[j];\n"
+        "    d.wallpaperPlugin = \"org.kde.image\";\n"
+        "    d.currentConfigGroup = [\"Wallpaper\", \"org.kde.image\", \"General\"];\n"
+        f"    d.writeConfig(\"Image\", \"{image}\");\n"
+        "}\n"
+        f"if (!loadTemplate(\"{theme['layout']}\")) {{\n"
+        "    loadTemplate(\"org.kde.plasma.desktop.defaultPanel\");\n"
+        "}\n", encoding="utf-8")
     (lf / "metadata.json").write_text(json.dumps({
         "KPackageStructure": "Plasma/LookAndFeel",
         "KPlugin": {

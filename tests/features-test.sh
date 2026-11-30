@@ -139,7 +139,9 @@ expect live-wallpapers on
 python3 -c 'import json; d=json.load(open("/usr/share/plasma/wallpapers/luisbocanegra.smart.video.wallpaper.reborn/metadata.json")); assert d["KPackageStructure"] == "Plasma/Wallpaper"' \
     || fail "video wallpaper plugin"
 apply disable live-wallpapers
-expect live-wallpapers off
+# its media packages may have been on the system already (kept), so "partial" is fine
+[ "$(st live-wallpapers)" != on ] || fail "live-wallpapers still on"
+[ ! -e /usr/share/plasma/wallpapers/luisbocanegra.smart.video.wallpaper.reborn ] || fail "video wallpaper plugin left behind"
 
 step "OBS game capture: obs-vkcapture built and installed for system games, then removed"
 sh /usr/share/victorios/features/scripts/obs-vkcapture.sh install >/tmp/vk.log 2>&1 || { tail -30 /tmp/vk.log; fail "obs-vkcapture build"; }
@@ -192,5 +194,30 @@ d = json.load(sys.stdin)
 steam = [r for r in d["features"] if r["id"] == "steam"][0]
 assert steam["description"] == tr["features"]["steam"]["description"], steam
 ' || fail "the real catalog isn't translated"
+
+step "parts of a feature (the hub's advanced mode)"
+apply apply "gaming-tools@apt:goverlay"
+installed goverlay || fail "goverlay not installed"
+# apt may bring other parts along as goverlay's dependencies, but only the part that was
+# asked for belongs to the feature, so only it would be removed again
+victorios-features list --json | python3 -c '
+import json, sys
+f = [r for r in json.load(sys.stdin)["features"] if r["id"] == "gaming-tools"][0]
+parts = {c["id"]: (c["status"], c["ours"]) for c in f["components"]}
+assert parts["apt:goverlay"] == ("on", True), parts
+assert [p for p, (st, ours) in parts.items() if ours] == ["apt:goverlay"], parts
+' || fail "components in list --json"
+apply apply "-gaming-tools@apt:goverlay"
+installed goverlay && fail "goverlay not removed"
+victorios-features apply "gaming-tools@apt:no-such-package" >/tmp/f.log 2>&1 && fail "an unknown part was accepted"
+grep -q "unknown parts" /tmp/f.log || fail "no unknown-parts message: $(cat /tmp/f.log)"
+
+step "queued parts, and unqueue"
+victorios-features queue "steam@apt:steam-devices" app-vlc
+[ "$(victorios-features pending)" = "steam@apt:steam-devices app-vlc" ] || fail "queue: $(victorios-features pending)"
+victorios-features unqueue steam
+[ "$(victorios-features pending)" = "app-vlc" ] || fail "unqueue: $(victorios-features pending)"
+victorios-features unqueue app-vlc
+[ -z "$(victorios-features pending)" ] || fail "queue not empty"
 
 printf '\nALL OK\n'

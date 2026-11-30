@@ -4,8 +4,9 @@
 #   and write a new ISO that boots exactly like the original (same boot setup).
 #
 #   sudo sh build.sh [--iso kubuntu.iso]
-#   docker run --rm --privileged -v "$PWD/..:/w" -w /w/victorios ubuntu:26.04 sh build.sh
-#   (the parent folder, so the ../victorios-controlpanel and ../victorios-hub packages are built in)
+#   docker run --rm --privileged -v "$PWD/../..:/r" -w /r/winnux/victorios ubuntu:26.04 sh build.sh
+#   (mounting the repos folder, so ../victorios-controlpanel, ../victorios-hub and
+#   ../../WinnuxFileExplorer are built in)
 #
 # Without --iso, the newest Kubuntu point release is downloaded to cache/ and its
 # SHA256 checked. The ISO lands in out/. Needs root, ~25 GB free in $WORK and network.
@@ -107,6 +108,27 @@ if [ -f "$HERE/../victorios-hub/build-deb.sh" ]; then
     sh "$src/build-deb.sh" "$HERE/packages" >"$WORK/hub-build.log" 2>&1 || { tail -30 "$WORK/hub-build.log"; die "victorios-hub build failed"; }
 else
     echo "no ../victorios-hub: building without the VictoriOS Hub"
+fi
+if [ -f "$HERE/../victorios-taskbar/build-deb.sh" ]; then
+    src=$(copy_repo victorios-taskbar)
+    # shellcheck disable=SC2046 # one argument per package
+    DEBIAN_FRONTEND=noninteractive apt-get install -y -qq $(cat "$src/deps.txt") >/dev/null
+    sh "$src/build-deb.sh" "$HERE/packages" >"$WORK/taskbar-build.log" 2>&1 || { tail -30 "$WORK/taskbar-build.log"; die "victorios-taskbar build failed"; }
+else
+    echo "no ../victorios-taskbar: building without the VictoriOS taskbar"
+fi
+# Winnux Explorer is built by its own Docker pipeline (npm run package:linux in that repo);
+# take its newest .deb. It lives next to the winnux folder, not in it.
+explorer=
+for d in "$HERE/../WinnuxFileExplorer" "$HERE/../../WinnuxFileExplorer"; do
+    for f in "$d"/dist/linux/x64/winnuxexplorer_*_amd64.deb; do
+        [ -f "$f" ] && explorer=$f
+    done
+done
+if [ -n "$explorer" ]; then
+    cp "$explorer" "$HERE/packages/"
+else
+    echo "no Winnux Explorer .deb (WinnuxFileExplorer/dist/linux/x64): building without it"
 fi
 ls -l "$HERE"/packages/*.deb
 

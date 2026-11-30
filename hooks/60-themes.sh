@@ -16,7 +16,7 @@ HOOK=themes
 DEFAULT_LOOK=org.victorios.ten      # its metadata names the Kvantum style, login screen, wallpaper
 
 apt-get install -y -qq --no-install-recommends curl ca-certificates qt6-style-kvantum qt5-style-kvantum \
-    libkf6config-bin python3-pil >/dev/null
+    libkf6config-bin python3-pil gtk-update-icon-cache >/dev/null
 
 work=$(mktemp -d)
 # fetch NAME REPO COMMIT SHA256 -> unpacked in $work/NAME
@@ -50,7 +50,7 @@ install_kde() {   # the folders their install.sh copies, Plasma 6 versions
     fi
     copy_all /usr/share/wallpapers "$d"/wallpaper/*
     for sddm in "$d"/sddm/6.0/*/ "$d"/sddm-*/6.0/*/; do
-        [ -d "$sddm" ] && copy_all /usr/share/sddm/themes "${sddm%/}"
+        if [ -d "$sddm" ]; then copy_all /usr/share/sddm/themes "${sddm%/}"; fi
     done
 }
 
@@ -75,7 +75,6 @@ lf=/usr/share/plasma/look-and-feel/$DEFAULT_LOOK
 meta() { python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))[sys.argv[2]])' "$lf/metadata.json" "$1"; }
 DEFAULT_KVANTUM=$(meta X-VictoriOS-Kvantum)
 DEFAULT_SDDM=$(meta X-VictoriOS-SDDM)
-DEFAULT_WALLPAPER=$(meta X-VictoriOS-Wallpaper)
 # Its defaults file is "[file][group]" sections of key=value: write each to /etc/xdg/<file>.
 python3 - "$lf/contents/defaults" <<'EOF' | while IFS='|' read -r file group key value; do
 import re, sys
@@ -103,25 +102,6 @@ if [ -d "/usr/share/sddm/themes/$DEFAULT_SDDM" ]; then
     printf '[Theme]\nCurrent=%s\n' "$DEFAULT_SDDM" > /etc/sddm.conf.d/zz-victorios-theme.conf
 fi
 
-# The wallpaper: Plasma takes the default from the global theme, which doesn't set one, so
-# it is applied once per person at first logon.
-mkdir -p /usr/libexec/victorios /etc/xdg/autostart
-cat > /usr/libexec/victorios/default-wallpaper <<EOF
-#!/bin/sh
-# Set the default VictoriOS wallpaper once per person (from hooks/60-themes.sh).
-done_file=\${XDG_CONFIG_HOME:-\$HOME/.config}/victorios/wallpaper-set
-[ -e "\$done_file" ] && exit 0
-mkdir -p "\$(dirname "\$done_file")"
-command -v plasma-apply-wallpaperimage >/dev/null || exit 0
-plasma-apply-wallpaperimage "$DEFAULT_WALLPAPER" && date > "\$done_file"
-EOF
-chmod 755 /usr/libexec/victorios/default-wallpaper
-cat > /etc/xdg/autostart/victorios-default-wallpaper.desktop <<'EOF'
-[Desktop Entry]
-Type=Application
-Name=VictoriOS default wallpaper
-Exec=/usr/libexec/victorios/default-wallpaper
-OnlyShowIn=KDE;
-NoDisplay=true
-X-KDE-autostart-phase=2
-EOF
+# The wallpaper and the taskbar come with the global theme's desktop layout (themes/build.py),
+# which Plasma runs for each new user.
+rm -f /usr/libexec/victorios/default-wallpaper /etc/xdg/autostart/victorios-default-wallpaper.desktop
