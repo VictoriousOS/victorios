@@ -86,7 +86,7 @@ step "VictoriOS packages"
 # which hooks/30-packages.sh installs. Each is built from a copy, so a checkout's own
 # node_modules or build folders (maybe from another OS) are never used or changed.
 mkdir -p "$HERE/packages"
-rm -f "$HERE"/packages/victorios-*.deb
+rm -f "$HERE"/packages/victorios-*.deb "$HERE"/packages/winnux-*.deb "$HERE"/packages/winnuxexplorer_*.deb
 sh "$HERE/features/build-deb.sh" "$HERE/packages"
 copy_repo() {   # copy_repo NAME -> path of a clean copy in $WORK
     mkdir -p "$WORK/pkgsrc/$1"
@@ -117,6 +117,16 @@ if [ -f "$HERE/../victorios-taskbar/build-deb.sh" ]; then
 else
     echo "no ../victorios-taskbar: building without the VictoriOS taskbar"
 fi
+# the Start menu and UAC (../winnux-startmenu, ../winnux-uac)
+for r in winnux-startmenu winnux-uac; do
+    if [ -f "$HERE/../$r/build-deb.sh" ]; then
+        src=$(copy_repo "$r")
+        (cd "$src" && sh build-deb.sh >/dev/null)
+        cp "$src"/dist/"$r"_*_all.deb "$HERE/packages/"
+    else
+        echo "no ../$r: building without it"
+    fi
+done
 # Winnux Explorer is built by its own Docker pipeline (npm run package:linux in that repo);
 # take its newest .deb. It lives next to the winnux folder, not in it.
 explorer=
