@@ -34,7 +34,7 @@ die() { echo "build.sh: $*" >&2; exit 1; }
 
 step "build tools"
 need=
-for tool in xorriso:xorriso unsquashfs:squashfs-tools mksquashfs:squashfs-tools curl:curl md5sum:coreutils; do
+for tool in xorriso:xorriso unsquashfs:squashfs-tools mksquashfs:squashfs-tools curl:curl md5sum:coreutils python3:python3 dpkg-deb:dpkg-dev; do
     command -v "${tool%%:*}" >/dev/null || need="$need ${tool#*:}"
 done
 if [ -n "$need" ]; then
