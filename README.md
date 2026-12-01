@@ -49,28 +49,33 @@ Not included yet: Bazzite's Game Mode (booting into Steam), handheld support and
   - Windows-style buttons;
   - Windows' right-click jump lists and Shift+right-click window menus.
 
-  The Victorious themes bring the matching taskbar: Windows 10's for Ten, Windows 11's (centered) for Eleven, and Windows 7's for 7.
+  The Victorious themes bring the matching taskbar: Windows 10's for Ten, Windows 11's (centered) for Eleven, Windows 7's for 7, and the classic Windows 98 and 95 ones (the raised Start button) for 98 and 95.
 - **Winnux Explorer** ([`../../WinnuxFileExplorer`](../../WinnuxFileExplorer)) is the default file manager. Folders, the Start menu's places and the taskbar's pinned File Explorer open in it (`hooks/65-file-explorer.sh`). Dolphin stays installed.
 
 ## Themes
 
-VictoriOS looks like Windows 10 out of the box, with its own flag where Windows has the Windows logo. There are three Victorious themes, and the community themes they are based on are installed too; the VictoriOS Hub's **Themes** section switches between them (as does System Settings > Global Theme).
+VictoriOS looks like Windows 10 out of the box, with its own flag where Windows has the Windows logo. There are five Victorious themes, and the community themes they are based on are installed too; the VictoriOS Hub's **Themes** section switches between them (as does System Settings > Global Theme).
 
 | Theme | Based on | Look | Dark version |
 |---|---|---|---|
 | **Victorious Ten** (default) | We10XOS | a dark taskbar with light windows | Victorious Ten Dark |
 | Victorious Eleven | Win11OS | light, rounded | Victorious Eleven Dark |
 | Victorious 7 | Win7OS | glassy blue taskbar and frames | none |
+| Victorious 98 | Reactionary 98 (Die4Ever) | grey 3D windows with gradient title bars, Quick Launch, the classic Start menu; a cloudy sky | Victorious 98 Dark |
+| Victorious 95 | Reactionary 95 (Die4Ever) | grey 3D windows with navy title bars, the classic Start menu; a teal desktop | Victorious 95 Dark |
 
 **Dark mode:** the hub's Themes section has a Light/Dark switch, and the Control Panel's Personalization page has "Turn dark mode on or off", which opens it. From a terminal, `victorios-theme mode dark` (or `light`, `toggle`) does the same. The switch applies the theme's other version: colors, window frames, icons and the Kvantum widget style, which keeps its own colors whatever the color scheme. The wallpaper and the taskbar stay as they are.
 
-- **The originals** ([`config/themes.conf`](config/themes.conf)): We10XOS, Win11OS and Win7OS (Plasma), the We10X and Win11 icons and two cursor sets, all by yeyushengfan258 (GPL-3.0), pinned by commit and checksum and installed as their authors publish them.
+- **The originals** ([`config/themes.conf`](config/themes.conf)), pinned by commit and checksum and installed as their authors publish them:
+  - We10XOS, Win11OS and Win7OS (Plasma), the We10X and Win11 icons and two cursor sets, by yeyushengfan258 (GPL-3.0);
+  - for 95 and 98: Die4Ever's Windows 95/98/ME window frames, colors and global themes (GPL-3.0), Chicago95's icons, cursors and login screen by grassmunk (GPL-3.0/MIT), and the Reactionary Plasma style by phob1an (GPL-2.0+, from opencode.net). Die4Ever's own global themes expect a Plasma style, icons and cursors that are only on the KDE Store, so on their own they fall back to Breeze for those; the Victorious versions use the parts above.
 - **The Victorious themes** ([`themes/`](themes)) take each original's colors, panel, window frames and widget style and change what carries the Windows flag:
-  - the wallpaper ([`themes/wallpapers/`](themes/wallpapers), made with Z-Image Turbo)
+  - the wallpaper ([`themes/wallpapers/`](themes/wallpapers), made with Z-Image Turbo; 95's is pixel art drawn by a script)
   - the Start button (the star from the Victorious Ten wallpaper) and logo icons (a small icon theme that inherits the original's and adds the flag)
-  - the login screen (a copy of We10XOS's, with our wallpaper and flag)
+  - the login screen (a copy of We10XOS's, with our wallpaper and flag; for 95 and 98, of Chicago95's "Welcome to Windows" dialog, reworded and with our flag)
   - the startup screen
 - **Window buttons** are on the right, in Windows' order. (The originals put them on the left, Mac-style.)
+- **The Start menu** follows the theme: 95 and 98 ask for its Classic style and skin (`X-VictoriOS-StartMenu`), unless someone chose a style in Start Menu Settings. Their widget style is Qt's own Windows style, not Kvantum.
 - **Installer:** Kubuntu's installer runs with VictoriOS branding: logo, colors and a slideshow drawn in QML ([`installer/branding/`](installer/branding)).
 
 Planned next: the Start Menu and Setup packages (`../winnux-*`, being renamed to VictoriOS) and UAC (`../vic-uac`), the boot splash, and the "Import from Windows" first-boot tool.

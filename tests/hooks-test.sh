@@ -239,6 +239,42 @@ EOF
 # the originals stay untouched: their own buttons-on-the-left defaults are still theirs
 grep -qx "ButtonsOnLeft=XAI" /usr/share/plasma/look-and-feel/com.github.yeyushengfan258.We10XOS-dark/contents/defaults \
     || fail "an original theme was modified"
+# the classic themes: Die4Ever's frames, colors and global themes, Chicago95's icons, cursors
+# and login screen, the Reactionary Plasma style; Victorious 95 and 98 (and Dark) from them
+for d in /usr/share/aurorae/themes/windows95-aurorae /usr/share/aurorae/themes/windows98-aurorae \
+         /usr/share/aurorae/themes/windows98-dark-aurorae /usr/share/color-schemes/Win98.colors \
+         /usr/share/plasma/look-and-feel/Reactionary95/contents/defaults /usr/share/plasma/look-and-feel/Reactionary98Dark \
+         /usr/share/icons/Chicago95/index.theme /usr/share/icons/Chicago95_Standard_Cursors/cursors/left_ptr \
+         /usr/share/plasma/desktoptheme/reactionary/metadata.json /usr/share/sddm/themes/Chicago95/main.qml; do
+    [ -e "$d" ] || fail "classic theme part missing: $d"
+done
+for id in ninety-five ninety-eight; do
+    lf=/usr/share/plasma/look-and-feel/org.victorios.$id
+    [ -f "$lf/contents/defaults" ] && [ -f "$lf-dark/contents/defaults" ] || fail "Victorious $id (or its dark version) missing"
+    n=${id#ninety-}; n=$( [ "$n" = five ] && echo 95 || echo 98 )
+    for f in "$lf" "$lf-dark"; do
+        grep -qx "name=reactionary" "$f/contents/defaults" || fail "$id: not the Reactionary Plasma style"
+        grep -qx "cursorTheme=Chicago95_Standard_Cursors" "$f/contents/defaults" || fail "$id: cursors"
+        grep -qx "widgetStyle=Windows" "$f/contents/defaults" || fail "$id: Qt's Windows style"
+        grep -qx "ButtonsOnRight=IAX" "$f/contents/defaults" || fail "$id: window buttons"
+        grep -q '"style": "classic"' "$f/metadata.json" || fail "$id: the classic Start menu"
+        grep -q "X-VictoriOS-Kvantum" "$f/metadata.json" && fail "$id: no Kvantum style for the classic looks"
+    done
+    grep -qx "theme=__aurorae__svg__windows$n-aurorae" "$lf/contents/defaults" || fail "$id: window frames"
+    grep -qx "theme=__aurorae__svg__windows$n-dark-aurorae" "$lf-dark/contents/defaults" || fail "$id-dark: window frames"
+    grep -qx "ColorScheme=Win98Dark" "$lf-dark/contents/defaults" || fail "$id-dark: colors"
+    grep -q "^Inherits=Chicago95," "/usr/share/icons/Victorious-$n/index.theme" || fail "$id: icons"
+    grep -q "loadTemplate(\"org.victorios.taskbar.windows$n\")" "$lf/contents/layouts/org.kde.plasma.desktop-layout.js" \
+        || fail "$id: the Windows $n taskbar"
+    sd=/usr/share/sddm/themes/Victorious-$n
+    grep -q "Welcome to VictoriOS" "$sd/main.qml" && ! grep -q "Windows" "$sd/main.qml" || fail "$id: login screen wording"
+    grep -qx "QtVersion=6" "$sd/metadata.desktop" || fail "$id: login screen for the Qt 6 greeter"
+    cmp -s "$sd/start.png" /usr/share/sddm/themes/Chicago95/start.png && fail "$id: the Windows flag on the login screen"
+    [ -s "/usr/share/wallpapers/Victorious-$n/contents/images/1920x1080.png" ] || fail "$id wallpaper"
+done
+grep -q "Welcome to Windows" /usr/share/sddm/themes/Chicago95/main.qml || fail "the original Chicago95 login screen was modified"
+grep -qx "theme=__aurorae__svg__windows95-aurorae" /usr/share/plasma/look-and-feel/Reactionary95/contents/defaults \
+    || fail "an original classic theme was modified"
 check_defaults() {
     grep -qx "LookAndFeelPackage=org.victorios.ten" /etc/xdg/kdeglobals || fail "default global theme: $(cat /etc/xdg/kdeglobals)"
     grep -qx "ColorScheme=We10XOSLight" /etc/xdg/kdeglobals || fail "default colors"

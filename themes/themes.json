@@ -1,5 +1,5 @@
 {
-  "comment": "The Victorious themes (themes/build.py): VictoriOS's own versions of the community Windows themes in config/themes.conf, with the VictoriOS flag where the originals have the Windows flag. Each takes the original global theme's defaults (base) and changes only what is listed here; the originals stay installed, unmodified. \"layout\" is the panel template (from victorios-taskbar) the global theme sets up for new users. \"dark\" makes a dark version of a theme (\"<name> Dark\"), with the same wallpaper and login screen: its own base, \"set\", icons and Kvantum style. victorios-theme mode light|dark switches between the two.",
+  "comment": "The Victorious themes (themes/build.py): VictoriOS's own versions of the community Windows themes in config/themes.conf, with the VictoriOS flag where the originals have the Windows flag. Each takes the original global theme's defaults (base) and changes only what is listed here; the originals stay installed, unmodified. \"layout\" is the panel template (from victorios-taskbar) the global theme sets up for new users. \"dark\" makes a dark version of a theme (\"<name> Dark\"), with the same wallpaper and login screen: its own base, \"set\", icons and Kvantum style. victorios-theme mode light|dark switches between the two. \"kvantum\" is optional: a theme without it keeps its base's Qt widget style (the classic themes use Qt's own Windows style). \"login\" changes the login screen copy: \"text\" replaces wording in its main.qml, \"flag_image\" is an image of the original (a Windows flag) that becomes the VictoriOS flag. \"startmenu\" is the Start menu style the theme asks for (X-VictoriOS-StartMenu; winnux-startmenu follows it unless someone chose their own).",
   "themes": [
     {
       "id": "ten",
@@ -61,6 +61,72 @@
       "kvantum": "Win7OS",
       "sddm": "We10XOS-dark",
       "layout": "org.victorios.taskbar.windows7"
+    },
+    {
+      "id": "ninety-five",
+      "name": "Victorious 95",
+      "description": "The Windows 95 look: grey 3D windows with navy title bars, a teal desktop and the classic Start menu.",
+      "base": "Reactionary95",
+      "set": {
+        "plasmarc/Theme/name": "reactionary",
+        "kcminputrc/Mouse/cursorTheme": "Chicago95_Standard_Cursors"
+      },
+      "icons": "Chicago95",
+      "sddm": "Chicago95",
+      "login": {
+        "text": {
+          "Welcome to Windows": "Welcome to VictoriOS",
+          "log on to Windows.": "log on to VictoriOS."
+        },
+        "flag_image": "start.png"
+      },
+      "layout": "org.victorios.taskbar.windows95",
+      "startmenu": {
+        "style": "classic",
+        "classic_skin": "classic"
+      },
+      "dark": {
+        "description": "The Windows 95 look with dark windows.",
+        "base": "Reactionary95Dark",
+        "set": {
+          "plasmarc/Theme/name": "reactionary",
+          "kcminputrc/Mouse/cursorTheme": "Chicago95_Standard_Cursors"
+        },
+        "icons": "Chicago95"
+      }
+    },
+    {
+      "id": "ninety-eight",
+      "name": "Victorious 98",
+      "description": "The Windows 98 look: grey 3D windows with gradient title bars, Quick Launch on the taskbar and the classic Start menu.",
+      "base": "Reactionary98",
+      "set": {
+        "plasmarc/Theme/name": "reactionary",
+        "kcminputrc/Mouse/cursorTheme": "Chicago95_Standard_Cursors"
+      },
+      "icons": "Chicago95",
+      "sddm": "Chicago95",
+      "login": {
+        "text": {
+          "Welcome to Windows": "Welcome to VictoriOS",
+          "log on to Windows.": "log on to VictoriOS."
+        },
+        "flag_image": "start.png"
+      },
+      "layout": "org.victorios.taskbar.windows98",
+      "startmenu": {
+        "style": "classic",
+        "classic_skin": "classic"
+      },
+      "dark": {
+        "description": "The Windows 98 look with dark windows.",
+        "base": "Reactionary98Dark",
+        "set": {
+          "plasmarc/Theme/name": "reactionary",
+          "kcminputrc/Mouse/cursorTheme": "Chicago95_Standard_Cursors"
+        },
+        "icons": "Chicago95"
+      }
     }
   ]
 }

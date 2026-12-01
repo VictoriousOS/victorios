@@ -115,12 +115,31 @@ def build_wallpaper_and_login(theme, usr, wall_src, flag):
     conf = sd / "theme.conf"
     conf.write_text(re.sub(r"(?m)^background=.*$", "background=background.png", conf.read_text(encoding="utf-8")),
                     encoding="utf-8")
+    login = theme.get("login", {})
+    if login.get("text"):
+        qml = sd / "main.qml"
+        text = qml.read_text(encoding="utf-8")
+        for old, new in login["text"].items():
+            if old not in text:
+                raise SystemExit(f"{name}: login screen has no '{old}' to replace")
+            text = text.replace(old, new)
+        qml.write_text(text, encoding="utf-8")
+    if login.get("flag_image"):
+        # the original's Windows flag image -> the VictoriOS flag, at the same size
+        from PIL import Image
+        img = sd / login["flag_image"]
+        size = Image.open(img).size
+        Image.open(HERE / "flag.png").convert("RGBA").resize(size, Image.LANCZOS).save(img)
     meta = sd / "metadata.desktop"
     if meta.exists():
         text = meta.read_text(encoding="utf-8")
         text = re.sub(r"(?m)^Name=.*$", f"Name={name}", text)
         text = re.sub(r"(?m)^Theme-Id=.*$", f"Theme-Id={dname}", text)
         text = re.sub(r"(?m)^Description=.*$", f"Description={theme['description']}", text)
+        if not re.search(r"(?m)^QtVersion=", text):
+            # SDDM runs a theme without QtVersion=6 in its Qt 5 greeter, which Kubuntu no
+            # longer ships; the classic Chicago95 screen's QML works in the Qt 6 one
+            text = text.rstrip("\n") + "\nQtVersion=6\n"
         meta.write_text(text, encoding="utf-8")
 
 
@@ -206,11 +225,14 @@ def build(theme, root):
         "X-Plasma-APIVersion": "2",
         "X-KDE-fallbackPackage": "org.kde.breeze.desktop",
         "X-VictoriOS-BasedOn": theme["base"],
-        "X-VictoriOS-Kvantum": theme["kvantum"],
         "X-VictoriOS-Wallpaper": f"/usr/share/wallpapers/{shared}",
         "X-VictoriOS-SDDM": shared,
         "X-VictoriOS-Mode": theme["mode"],
     }
+    if theme.get("kvantum"):
+        meta["X-VictoriOS-Kvantum"] = theme["kvantum"]
+    if theme.get("startmenu"):
+        meta["X-VictoriOS-StartMenu"] = theme["startmenu"]
     if theme.get("light_id"):
         meta["X-VictoriOS-Light"] = theme["light_id"]
     if theme.get("dark_id"):
