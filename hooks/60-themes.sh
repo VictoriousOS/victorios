@@ -1,104 +1,28 @@
 #!/bin/sh
-# Windows-style community themes for Plasma (config/themes.conf), installed system-wide and
-# unmodified; VictoriOS's own Victorious themes built from them (themes/build.py: the same
-# looks with the VictoriOS flag instead of Windows'); and Victorious Ten as the default:
-# - icon and cursor themes: their own install.sh, run as root (installs to /usr/share/icons)
-# - the classic (95/98) parts: Die4Ever's frames, colors and global themes, Chicago95's
-#   icons, cursors and login screen, and the Reactionary Plasma style, copied where Plasma
-#   looks for them
-# - Plasma themes: the same folders their install.sh copies, but the Plasma 6 versions of the
-#   global theme and login screen (their script would copy the Plasma 5 and 6 folders as if
-#   they were themes)
+# The themes (the victorios-themes package, themes/build-deb.sh: the Windows-style community
+# themes in config/themes.conf, unmodified, and VictoriOS's own Victorious themes built from
+# them), and Victorious Ten as the default. build.sh puts the package in packages/, which
+# hooks/30-packages.sh installs; without it (e.g. in tests/hooks-test.sh) it is built here.
+# Updates come from the VictoriOS apt repository.
 # - the default: the global theme's own defaults file, written to /etc/xdg (what applying
 #   it in System Settings does for one person), plus its splash, Kvantum style, login
 #   screen and the matching wallpaper (set at each person's first logon). Anyone can
-#   switch in System Settings > Colors & Themes.
+#   switch in the VictoriOS Hub or System Settings > Colors & Themes.
 HOOK=themes
 . "$VICTORIOS_SRC/hooks/lib.sh"
 
 DEFAULT_LOOK=org.victorios.ten      # its metadata names the Kvantum style, login screen, wallpaper
 
-apt-get install -y -qq --no-install-recommends curl ca-certificates qt6-style-kvantum qt5-style-kvantum \
-    libkf6config-bin python3-pil gtk-update-icon-cache >/dev/null
+apt-get install -y -qq --no-install-recommends qt6-style-kvantum qt5-style-kvantum libkf6config-bin >/dev/null
 
-work=$(mktemp -d)
-# fetch NAME REPO COMMIT SHA256 -> unpacked in $work/NAME (REPO: GitHub owner/name, or
-# opencode.net/owner/name)
-fetch_theme() {
-    case $2 in
-    opencode.net/*) url="https://www.opencode.net/${2#opencode.net/}/-/archive/$3/${2##*/}-$3.tar.gz" ;;
-    *) url="https://codeload.github.com/$2/tar.gz/$3" ;;
-    esac
-    curl -fsSL "$url" -o "$work/$1.tgz"
-    echo "$4  $work/$1.tgz" | sha256sum -c --quiet - || { echo "$1: checksum mismatch" >&2; exit 1; }
-    mkdir -p "$work/$1"
-    tar -xzf "$work/$1.tgz" -C "$work/$1" --strip-components=1
-}
-
-# copy_all SRC_GLOB DEST: copy what exists
-copy_all() {
-    dest=$1; shift
-    for src in "$@"; do
-        [ -e "$src" ] || continue
-        mkdir -p "$dest"
-        cp -r "$src" "$dest/"
-    done
-}
-
-install_kde() {   # the folders their install.sh copies, Plasma 6 versions
-    d=$work/$1
-    copy_all /usr/share/aurorae/themes "$d"/aurorae/*
-    copy_all /usr/share/color-schemes "$d"/color-schemes/*.colors
-    copy_all /usr/share/Kvantum "$d"/Kvantum/*
-    copy_all /usr/share/plasma/desktoptheme "$d"/plasma/desktoptheme/*
-    if [ -d "$d/plasma/look-and-feel/6.0" ]; then
-        copy_all /usr/share/plasma/look-and-feel "$d"/plasma/look-and-feel/6.0/*
-    else
-        for lf in "$d"/plasma/look-and-feel/*/; do copy_all /usr/share/plasma/look-and-feel "${lf%/}"; done
-    fi
-    copy_all /usr/share/wallpapers "$d"/wallpaper/*
-    for sddm in "$d"/sddm/6.0/*/ "$d"/sddm-*/6.0/*/; do
-        if [ -d "$sddm" ]; then copy_all /usr/share/sddm/themes "${sddm%/}"; fi
-    done
-}
-
-grep -v '^#' "$VICTORIOS_SRC/config/themes.conf" | while read -r kind name repo commit sha; do
-    [ -n "$kind" ] || continue
-    log "$name ($repo @ ${commit%"${commit#???????}"})"
-    fetch_theme "$name" "$repo" "$commit" "$sha"
-    case "$kind" in
-    kde) install_kde "$name" ;;
-    icons|cursors) (cd "$work/$name" && bash ./install.sh >/dev/null) ;;
-    win9x)      # Die4Ever's Windows 95/98/ME themes: everything at the top level
-        d=$work/$name
-        copy_all /usr/share/aurorae/themes "$d"/*-aurorae
-        copy_all /usr/share/color-schemes "$d"/*.colors
-        copy_all /usr/share/plasma/look-and-feel "$d"/look-and-feel/*
-        ;;
-    chicago95)  # its icons, standard cursors and login screen (the rest is for GTK/Xfce)
-        d=$work/$name
-        copy_all /usr/share/icons "$d/Icons/Chicago95" "$d/Cursors/Chicago95_Standard_Cursors"
-        copy_all /usr/share/sddm/themes "$d/KDE/SDDM/Chicago95"
-        ;;
-    plasmastyle) # a Plasma style: desktoptheme/<id>
-        d=$work/$name
-        for t in "$d"/desktoptheme/*/; do
-            [ -f "$t/metadata.json" ] || continue
-            id=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["KPlugin"]["Id"])' "$t/metadata.json")
-            [ "$(basename "$t")" = "$id" ] || continue    # the copy whose folder is its id
-            mkdir -p /usr/share/plasma/desktoptheme
-            cp -r "${t%/}" /usr/share/plasma/desktoptheme/
-        done
-        ;;
-    *) echo "unknown kind $kind" >&2; exit 1 ;;
-    esac
-done
-rm -rf "$work"
-
-log "Victorious themes (light and dark)"
-python3 "$VICTORIOS_SRC/themes/build.py"
-# light/dark switching for the hub, the Control Panel and anyone (victorios-theme mode dark)
-install -m 755 "$VICTORIOS_SRC/themes/victorios-theme" /usr/bin/victorios-theme
+if ! dpkg -s victorios-themes >/dev/null 2>&1; then
+    log "building victorios-themes"
+    apt-get install -y -qq --no-install-recommends curl ca-certificates python3-pil gtk-update-icon-cache dpkg-dev >/dev/null
+    out=$(mktemp -d)
+    sh "$VICTORIOS_SRC/themes/build-deb.sh" "$out"
+    apt-get install -y -qq --no-install-recommends "$out"/victorios-themes_*.deb
+    rm -rf "$out"
+fi
 
 log "default look: $DEFAULT_LOOK"
 lf=/usr/share/plasma/look-and-feel/$DEFAULT_LOOK

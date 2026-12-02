@@ -186,6 +186,13 @@ EOF
 check_installer
 
 step "themes: the originals, the Victorious themes, Victorious Ten as the default"
+# all of them come in the victorios-themes package (what apt updates)
+dpkg -s victorios-themes >/dev/null 2>&1 || fail "victorios-themes not installed"
+for f in /usr/share/icons/Chicago95/index.theme /usr/share/plasma/look-and-feel/org.victorios.ninety-eight/metadata.json          /usr/share/icons/Win10OS-cursors /usr/bin/victorios-theme /usr/share/plasma/desktoptheme/reactionary; do
+    dpkg -S "$f" >/dev/null 2>&1 || fail "$f isn't from the victorios-themes package"
+done
+[ "$(readlink /usr/share/icons/We10X/preferences/22)" = /usr/share/icons/We10X/preferences/32 ] || fail "We10X link"
+[ -s /usr/share/icons/Victorious-Ten/icon-theme.cache ] || fail "no icon cache made on install"
 for d in /usr/share/plasma/look-and-feel/com.github.yeyushengfan258.We10XOS-dark \
          /usr/share/plasma/look-and-feel/com.github.yeyushengfan258.Win11OS-light \
          /usr/share/plasma/desktoptheme/Win7OS /usr/share/icons/We10X /usr/share/icons/Win11 \

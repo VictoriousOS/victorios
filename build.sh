@@ -81,13 +81,14 @@ rm "$WORK/filesystem.squashfs"
 modules_before=$(ls "$ROOT/lib/modules")
 
 step "VictoriOS packages"
-# victorios-features from this repo, and the VictoriOS apps from the repos next to it when
+# victorios-features and victorios-themes from this repo, and the VictoriOS apps from the repos next to it when
 # they are there (../victorios-controlpanel, ../victorios-hub). They land in packages/,
 # which hooks/30-packages.sh installs. Each is built from a copy, so a checkout's own
 # node_modules or build folders (maybe from another OS) are never used or changed.
 mkdir -p "$HERE/packages"
 rm -f "$HERE"/packages/victorios-*.deb "$HERE"/packages/winnux-*.deb "$HERE"/packages/winnuxexplorer_*.deb "$HERE"/packages/kubuntu-installer-prompt_*.deb
 sh "$HERE/features/build-deb.sh" "$HERE/packages"
+sh "$HERE/themes/build-deb.sh" "$HERE/packages"
 copy_repo() {   # copy_repo NAME -> path of a clean copy in $WORK
     mkdir -p "$WORK/pkgsrc/$1"
     tar -C "$HERE/../$1" --exclude=.git --exclude=node_modules --exclude=dist --exclude=dist-deb \

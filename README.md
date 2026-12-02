@@ -66,7 +66,9 @@ VictoriOS looks like Windows 10 out of the box, with its own flag where Windows 
 
 **Dark mode:** the hub's Themes section has a Light/Dark switch, and the Control Panel's Personalization page has "Turn dark mode on or off", which opens it. From a terminal, `victorios-theme mode dark` (or `light`, `toggle`) does the same. The switch applies the theme's other version: colors, window frames, icons and the Kvantum widget style, which keeps its own colors whatever the color scheme. The wallpaper and the taskbar stay as they are.
 
-- **The originals** ([`config/themes.conf`](config/themes.conf)), pinned by commit and checksum and installed as their authors publish them:
+**One package:** all of them, originals and Victorious versions, are the `victorios-themes` package ([`themes/build-deb.sh`](themes/build-deb.sh)), released with this repo and published in the VictoriOS apt repository, so new and updated themes reach installed systems with their other updates (the VictoriOS Hub depends on it). `build.sh` builds it into the ISO.
+
+- **The originals** ([`config/themes.conf`](config/themes.conf)), pinned by commit and checksum and packaged as their authors publish them:
   - We10XOS, Win11OS and Win7OS (Plasma), the We10X and Win11 icons and two cursor sets, by yeyushengfan258 (GPL-3.0);
   - for 95 and 98: Die4Ever's Windows 95/98/ME window frames, colors and global themes (GPL-3.0), Chicago95's icons, cursors and login screen by grassmunk (GPL-3.0/MIT), and the Reactionary Plasma style by phob1an (GPL-2.0+, from opencode.net). Die4Ever's own global themes expect a Plasma style, icons and cursors that are only on the KDE Store, so on their own they fall back to Breeze for those; the Victorious versions use the parts above.
 - **The Victorious themes** ([`themes/`](themes)) take each original's colors, panel, window frames and widget style and change what carries the Windows flag:
@@ -94,12 +96,12 @@ The live session and the Calamares installer are Kubuntu's own. The build stops 
 |---|---|
 | `10-apt-sources.sh` | adds Mozilla's apt repo (checking the key fingerprint) and the mozillateam PPA, and pins Firefox and Thunderbird to them |
 | `20-snap-seed.sh` | takes the Firefox and Thunderbird snaps out of the first-boot snap seed. snapd and all other seeded snaps stay. |
-| `30-packages.sh` | installs `config/packages.add`, purges `config/packages.remove`, and installs any `.deb` in `packages/` (`build.sh` builds `victorios-features` and, from the repos next to this one, the Control Panel, the VictoriOS Hub and the taskbar into it, and copies in Winnux Explorer's newest `.deb` from `../../WinnuxFileExplorer/dist/linux/x64`) |
+| `30-packages.sh` | installs `config/packages.add`, purges `config/packages.remove`, and installs any `.deb` in `packages/` (`build.sh` builds `victorios-features` and `victorios-themes` and, from the repos next to this one, the Control Panel, the VictoriOS Hub and the taskbar into it, and copies in Winnux Explorer's newest `.deb` from `../../WinnuxFileExplorer/dist/linux/x64`) |
 | `40-flathub.sh` | adds Flathub as a system-wide Flatpak remote |
 | `45-default-browser.sh` | installs Waterfox from Flathub and makes it the default browser (`/etc/xdg/kdeglobals`, `/etc/xdg/mimeapps.list`, `x-www-browser`); mail links go to the Thunderbird .deb |
 | `50-branding.sh` | VictoriOS `os-release`, diverted with `dpkg-divert` so `base-files` upgrades keep it |
 | `55-features.sh` | adds the Features page (in place of Kubuntu's install options page), its job and VictoriOS branding to Kubuntu's installer |
-| `60-themes.sh` | installs the community themes, builds the Victorious themes, and makes Victorious Ten the default: global theme, Kvantum style, login screen, startup screen, and a desktop layout that sets the wallpaper and the Windows 10 taskbar |
+| `60-themes.sh` | makes sure `victorios-themes` is installed (building it if `packages/` didn't have it) and makes Victorious Ten the default: global theme, Kvantum style, login screen, startup screen, and a desktop layout that sets the wallpaper and the Windows 10 taskbar |
 | `65-file-explorer.sh` | makes Winnux Explorer the default file manager when it's installed |
 | `90-cleanup.sh` | clears apt caches |
 
