@@ -40,6 +40,8 @@ apt-get install -y -qq --no-install-recommends calamares >/dev/null 2>&1 || fail
 for d in /tmp/calamares-settings-*.deb; do dpkg-deb -x "$d" /tmp/calamares-root; done
 cp -r /tmp/calamares-root/etc/calamares /etc/calamares
 grep -q pkgselect /etc/calamares/settings.conf || fail "unexpected Kubuntu settings.conf"
+# Kubuntu's boot screen, which ours must take over from
+apt-get install -y -qq plymouth-theme-kubuntu-logo plymouth-theme-kubuntu-text >/dev/null 2>&1 || fail "Kubuntu's boot screen"
 
 step "hooks"
 # the hub's launcher, as its package installs it (packages/ may not have the hub here)
@@ -188,11 +190,20 @@ check_installer
 step "themes: the originals, the Victorious themes, Victorious Ten as the default"
 # all of them come in the victorios-themes package (what apt updates)
 dpkg -s victorios-themes >/dev/null 2>&1 || fail "victorios-themes not installed"
-for f in /usr/share/icons/Chicago95/index.theme /usr/share/plasma/look-and-feel/org.victorios.ninety-eight/metadata.json          /usr/share/icons/Win10OS-cursors /usr/bin/victorios-theme /usr/share/plasma/desktoptheme/reactionary; do
+for f in /usr/share/icons/Chicago95/index.theme /usr/share/plasma/look-and-feel/org.victorios.ninety-eight/metadata.json \
+         /usr/share/icons/Win10OS-cursors /usr/bin/victorios-theme /usr/share/plasma/desktoptheme/reactionary \
+         /usr/share/plymouth/themes/victorios/victorios.plymouth /usr/share/plymouth/themes/victorios/watermark.png; do
     dpkg -S "$f" >/dev/null 2>&1 || fail "$f isn't from the victorios-themes package"
 done
 [ "$(readlink /usr/share/icons/We10X/preferences/22)" = /usr/share/icons/We10X/preferences/32 ] || fail "We10X link"
 [ -s /usr/share/icons/Victorious-Ten/icon-theme.cache ] || fail "no icon cache made on install"
+# the boot and shutdown screen: ours, ahead of Kubuntu's
+[ "$(readlink -f /usr/share/plymouth/themes/default.plymouth)" = /usr/share/plymouth/themes/victorios/victorios.plymouth ] \
+    || fail "boot screen: $(update-alternatives --display default.plymouth)"
+[ "$(readlink -f /usr/share/plymouth/themes/default.grub)" = /usr/share/plymouth/themes/victorios/victorios.grub ] || fail "boot screen grub colors"
+[ "$(readlink -f /usr/share/plymouth/themes/text.plymouth)" = /usr/share/plymouth/themes/victorios-text/victorios-text.plymouth ] \
+    || fail "text boot screen"
+ls /usr/share/plymouth/themes/victorios/throbber-0001.png /usr/share/plymouth/themes/victorios/entry.png >/dev/null || fail "boot screen images"
 for d in /usr/share/plasma/look-and-feel/com.github.yeyushengfan258.We10XOS-dark \
          /usr/share/plasma/look-and-feel/com.github.yeyushengfan258.Win11OS-light \
          /usr/share/plasma/desktoptheme/Win7OS /usr/share/icons/We10X /usr/share/icons/Win11 \

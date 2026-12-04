@@ -1,0 +1,5 @@
+if background_color 4,5,15; then
+  clear
+fi
+
+color_normal=white/black

@@ -70,6 +70,7 @@ rm -rf "$WORK"
 mkdir -p "$WORK"
 xorriso -osirrox on -indev "$ISO" \
     -extract /casper/filesystem.squashfs "$WORK/filesystem.squashfs" \
+    -extract /casper/initrd "$WORK/initrd" \
     -extract /md5sum.txt "$WORK/md5sum.txt" \
     -extract /boot/grub/grub.cfg "$WORK/grub.cfg" \
     -extract /boot/grub/loopback.cfg "$WORK/loopback.cfg" \
@@ -229,7 +230,7 @@ sed -i "s/$BASE_NAME/VictoriOS/g" "$WORK/grub.cfg" "$WORK/loopback.cfg"
 base_label=$(cat "$WORK/info")
 printf 'VictoriOS %s (built on %s)\n' "$VICTORIOS_VERSION" "$base_label" > "$WORK/info"
 
-# md5sum.txt lists "<md5>  ./<path>"; refresh the four files that changed.
+# md5sum.txt lists "<md5>  ./<path>"; refresh the files that changed.
 set_md5() {
     sum=$(md5sum "$1" | cut -d' ' -f1)
     awk -v p="./$2" -v s="$sum" '$2 == p { $0 = s "  " p } { print }' "$WORK/md5sum.txt" > "$WORK/md5sum.new"
@@ -239,6 +240,14 @@ set_md5 "$WORK/filesystem.squashfs" casper/filesystem.squashfs
 set_md5 "$WORK/grub.cfg" boot/grub/grub.cfg
 set_md5 "$WORK/loopback.cfg" boot/grub/loopback.cfg
 set_md5 "$WORK/info" .disk/info
+# The ISO's /casper/initrd is the image's own /boot/initrd.img. Hooks that change what goes in it
+# (the VictoriOS boot screen) rebuild that one, so the live session starts with it too.
+kver=$(ls "$ROOT/lib/modules")
+if ! cmp -s "$ROOT/boot/initrd.img-$kver" "$WORK/initrd"; then
+    echo "the hooks rebuilt the initrd: using it for the live session"
+    cp "$ROOT/boot/initrd.img-$kver" "$WORK/initrd"
+    set_md5 "$WORK/initrd" casper/initrd
+fi
 
 step "ISO"
 mkdir -p "$OUT"
@@ -250,6 +259,7 @@ xorriso -indev "$ISO" -outdev "$out" \
     -map "$WORK/grub.cfg" /boot/grub/grub.cfg \
     -map "$WORK/loopback.cfg" /boot/grub/loopback.cfg \
     -map "$WORK/info" /.disk/info \
+    -map "$WORK/initrd" /casper/initrd \
     -boot_image any replay 2>&1 | grep -iE 'error|fail' && die "xorriso failed"
 [ -s "$out" ] || die "xorriso wrote no ISO"
 (cd "$OUT" && sha256sum "$(basename "$out")" > "$(basename "$out").sha256")

@@ -1,0 +1,59 @@
+[Plymouth Theme]
+Name=VictoriOS
+Description=The VictoriOS flag with a spinner, on the dark blue of the Victorious startup screen
+ModuleName=two-step
+
+[two-step]
+Font=Noto Sans 12
+TitleFont=Noto Sans 20
+ImageDir=/usr/share/plymouth/themes/victorios
+DialogHorizontalAlignment=.5
+DialogVerticalAlignment=.72
+TitleHorizontalAlignment=.5
+TitleVerticalAlignment=.8
+HorizontalAlignment=.5
+VerticalAlignment=.7
+WatermarkHorizontalAlignment=.5
+WatermarkVerticalAlignment=.4
+Transition=none
+TransitionDuration=0.0
+BackgroundStartColor=0x04050f
+BackgroundEndColor=0x04050f
+ProgressBarBackgroundColor=0x3a3f6b
+ProgressBarForegroundColor=0xf5c66b
+MessageBelowAnimation=true
+
+[boot-up]
+UseEndAnimation=false
+UseFirmwareBackground=false
+
+[shutdown]
+UseEndAnimation=false
+UseFirmwareBackground=false
+Title=Shutting down
+
+[reboot]
+UseEndAnimation=false
+UseFirmwareBackground=false
+Title=Restarting
+
+[updates]
+SuppressMessages=true
+ProgressBarShowPercentComplete=true
+UseProgressBar=true
+Title=Installing updates
+SubTitle=Don't turn off your computer
+
+[system-upgrade]
+SuppressMessages=true
+ProgressBarShowPercentComplete=true
+UseProgressBar=true
+Title=Upgrading VictoriOS
+SubTitle=Don't turn off your computer
+
+[firmware-upgrade]
+SuppressMessages=true
+ProgressBarShowPercentComplete=true
+UseProgressBar=true
+Title=Updating firmware
+SubTitle=Don't turn off your computer

@@ -78,9 +78,10 @@ VictoriOS looks like Windows 10 out of the box, with its own flag where Windows 
   - the startup screen
 - **Window buttons** are on the right, in Windows' order. (The originals put them on the left, Mac-style.)
 - **The Start menu** follows the theme: 95 and 98 ask for its Classic style and skin (`X-VictoriOS-StartMenu`), unless someone chose a style in Start Menu Settings. Their widget style is Qt's own Windows style, not Kvantum.
+- **Boot and shutdown screen:** our own Plymouth theme in place of Kubuntu's ([`themes/plymouth/`](themes/plymouth)): the flag and name on the startup screen's dark blue, with a gold spinner, "Shutting down" or "Restarting" when the computer turns off, and a matching box for unlocking an encrypted disk. Installing the package rebuilds the initramfs, which holds it; `build.sh` also puts the rebuilt initramfs on the ISO, so the live session starts with it.
 - **Installer:** Kubuntu's installer runs with VictoriOS branding: logo, colors and a slideshow drawn in QML ([`installer/branding/`](installer/branding)).
 
-Planned next: the Start Menu and Setup packages (`../winnux-*`, being renamed to VictoriOS) and UAC (`../vic-uac`), the boot splash, and the "Import from Windows" first-boot tool.
+Planned next: the Start Menu and Setup packages (`../winnux-*`, being renamed to VictoriOS) and UAC (`../vic-uac`), and the "Import from Windows" first-boot tool.
 
 ## How the build works
 

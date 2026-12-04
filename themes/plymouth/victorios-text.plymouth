@@ -1,0 +1,15 @@
+[Plymouth Theme]
+Name=VictoriOS Text
+Description=Text mode boot screen (when there's no graphics)
+ModuleName=ubuntu-text
+
+[ubuntu-text]
+title=VictoriOS
+# Background
+black=0x04050f
+# Title text and other messages
+white=0xE8ECFF
+# The dots
+brown=0xF5C66B
+# Status messages (fsck)
+blue=0xF5C66B

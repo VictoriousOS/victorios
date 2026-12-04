@@ -105,6 +105,11 @@ done
 
 echo "Victorious themes (light and dark)"
 python3 "$HERE/build.py" --root "$PKG" >/dev/null
+# the boot and shutdown screen (Plymouth), and its text-mode version
+ply=$SHARE/plymouth/themes
+install -D -m 644 -t "$ply/victorios" "$HERE"/plymouth/victorios.plymouth "$HERE"/plymouth/victorios.grub \
+    "$HERE"/plymouth/images/*.png
+install -D -m 644 -t "$ply/victorios-text" "$HERE"/plymouth/victorios-text.plymouth
 # light/dark switching for the hub, the Control Panel and anyone (victorios-theme mode dark)
 install -D -m 755 "$HERE/victorios-theme" "$PKG/usr/bin/victorios-theme"
 
@@ -144,17 +149,31 @@ Architecture: all
 Maintainer: VictoriOS contributors <noreply@victorios.invalid>
 Section: x11
 Priority: optional
-Depends: python3, qt6-style-kvantum
+Depends: python3, qt6-style-kvantum, plymouth, plymouth-label, plymouth-theme-spinner
 Recommends: qt5-style-kvantum, victorios-taskbar, winnux-startmenu, gtk-update-icon-cache
 Description: VictoriOS themes
  The Windows-style looks of VictoriOS: Victorious Ten, Eleven, Seven, 95 and 98 (with dark
  versions), and the community themes they are built from (yeyushengfan258's Windows 7/10/11
  themes, Die4Ever's Windows 95/98 themes, Chicago95 and Reactionary). Pick one in the
- VictoriOS Hub or System Settings > Colors & Themes.
+ VictoriOS Hub or System Settings > Colors & Themes. Also the VictoriOS boot and
+ shutdown screen.
 EOF
 cat > "$PKG/DEBIAN/postinst" <<EOF
 #!/bin/sh
 set -e
+if [ "\$1" = configure ]; then
+    # the boot screen: above Kubuntu's (150), so it's the one used unless someone picked another
+    update-alternatives --install /usr/share/plymouth/themes/default.plymouth default.plymouth \\
+        /usr/share/plymouth/themes/victorios/victorios.plymouth 200 \\
+        --slave /usr/share/plymouth/themes/default.grub default.plymouth.grub \\
+        /usr/share/plymouth/themes/victorios/victorios.grub
+    update-alternatives --install /usr/share/plymouth/themes/text.plymouth text.plymouth \\
+        /usr/share/plymouth/themes/victorios-text/victorios-text.plymouth 200
+    # the boot screen is read from the initramfs
+    if command -v update-initramfs >/dev/null; then
+        update-initramfs -u || echo "victorios-themes: update-initramfs failed; the new boot screen shows after the next kernel update" >&2
+    fi
+fi
 if command -v gtk-update-icon-cache >/dev/null; then
     for i in$icon_dirs; do
         [ -d "/usr/share/icons/\$i" ] && gtk-update-icon-cache -qf "/usr/share/icons/\$i" || true
@@ -165,6 +184,10 @@ EOF
 cat > "$PKG/DEBIAN/prerm" <<EOF
 #!/bin/sh
 set -e
+if [ "\$1" = remove ]; then
+    update-alternatives --remove default.plymouth /usr/share/plymouth/themes/victorios/victorios.plymouth
+    update-alternatives --remove text.plymouth /usr/share/plymouth/themes/victorios-text/victorios-text.plymouth
+fi
 # the caches postinst made, so removing the package removes the folders
 for i in$icon_dirs; do
     rm -f "/usr/share/icons/\$i/icon-theme.cache"
