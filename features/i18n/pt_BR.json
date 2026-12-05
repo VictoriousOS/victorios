@@ -78,6 +78,10 @@
    "name": "Controle da placa de vídeo com LACT",
    "description": "Curvas de ventoinha, velocidades de clock, limites de energia e overclock para placas de vídeo AMD, NVIDIA e Intel, além de informações sobre elas."
   },
+  "vram-boost": {
+   "name": "Memória de vídeo para o jogo em primeiro plano",
+   "description": "A correção da Valve para placas de vídeo com pouca memória de vídeo (8 GB ou menos): o jogo em primeiro plano mantém sua memória de vídeo e os aplicativos em segundo plano cedem, então os jogos travam menos. Instala o kernel Linux mais novo de que precisa (7.3 ou mais recente, o kernel de habilitação de hardware do Ubuntu) e dois pequenos serviços. Para gráficos AMD e Intel Arc; só aparece nesses computadores."
+  },
   "xpadneo": {
    "name": "Controles Xbox via Bluetooth (xpadneo)",
    "description": "Suporte completo a controles Xbox One e Series via Bluetooth: vibração, gatilhos, nível de bateria e mapeamento correto dos botões. O driver é compilado para o seu kernel; com a Inicialização Segura ativada, talvez seja solicitado que você registre uma chave na próxima reinicialização."

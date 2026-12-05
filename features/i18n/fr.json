@@ -78,6 +78,10 @@
    "name": "Contrôle de la carte graphique LACT",
    "description": "Courbes de ventilateur, fréquences d'horloge, limites de puissance et overclocking pour les cartes graphiques AMD, NVIDIA et Intel, ainsi que des informations les concernant."
   },
+  "vram-boost": {
+   "name": "Mémoire vidéo pour le jeu au premier plan",
+   "description": "Le correctif de Valve pour les cartes graphiques avec peu de mémoire vidéo (8 Go ou moins) : le jeu au premier plan garde sa mémoire vidéo et les applications en arrière-plan lui laissent la place, donc les jeux saccadent moins. Installe le noyau Linux plus récent dont il a besoin (7.3 ou plus récent, le noyau d’activation matérielle d’Ubuntu) et deux petits services. Pour les cartes AMD et Intel Arc ; affiché seulement sur ces ordinateurs."
+  },
   "xpadneo": {
    "name": "Manettes Xbox Bluetooth (xpadneo)",
    "description": "Prise en charge complète des manettes Xbox One et Series en Bluetooth : vibrations, gâchettes, niveau de batterie et attribution correcte des boutons. Le pilote est compilé pour votre noyau ; si le démarrage sécurisé est activé, il vous sera peut-être demandé d'inscrire une clé au prochain redémarrage."

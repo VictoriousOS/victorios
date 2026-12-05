@@ -88,6 +88,12 @@
       "script": "lact"
     },
     {
+      "id": "vram-boost", "restart": true, "group": "games", "requires": "amd-intel",
+      "name": "Video memory for the game in front",
+      "description": "Valve's fix for graphics cards with little video memory (8 GB or less): the game in front keeps its video memory and apps in the background give way, so games stutter less. Installs the newer Linux kernel it needs (7.3 or newer, Ubuntu's hardware enablement kernel) and two small services. For AMD and Intel Arc graphics; only shown on those computers.",
+      "apt": ["victorios-vram-boost", "linux-generic-hwe-26.04-edge"]
+    },
+    {
       "id": "xpadneo", "restart": true, "group": "controllers",
       "name": "Xbox Bluetooth controllers (xpadneo)",
       "description": "Full support for Xbox One and Series controllers over Bluetooth: rumble, triggers, battery level and correct button mapping. The driver is built for your kernel; with Secure Boot on, you may be asked to enroll a key at the next restart.",

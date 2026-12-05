@@ -19,7 +19,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: shellcheck
-        run: docker run --rm -v "$PWD:/src:ro" -w /src koalaman/shellcheck:stable -x -s sh build.sh hooks/*.sh tests/*.sh features/build-deb.sh themes/build-deb.sh features/scripts/*.sh
+        run: docker run --rm -v "$PWD:/src:ro" -w /src koalaman/shellcheck:stable -x -s sh build.sh hooks/*.sh tests/*.sh features/build-deb.sh themes/build-deb.sh vram-boost/build-deb.sh features/scripts/*.sh
 
       - name: Hooks in Ubuntu 26.04
         run: docker run --rm --privileged -v "$PWD:/src:ro" ubuntu:26.04 sh /src/tests/hooks-test.sh

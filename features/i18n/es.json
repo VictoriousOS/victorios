@@ -78,6 +78,10 @@
    "name": "Control de la tarjeta gráfica con LACT",
    "description": "Curvas de ventilador, velocidades de reloj, límites de energía y overclocking para tarjetas gráficas AMD, NVIDIA e Intel, e información sobre ellas."
   },
+  "vram-boost": {
+   "name": "Memoria de vídeo para el juego en primer plano",
+   "description": "La solución de Valve para tarjetas gráficas con poca memoria de vídeo (8 GB o menos): el juego en primer plano conserva su memoria de vídeo y las aplicaciones en segundo plano ceden, así los juegos dan menos tirones. Instala el kernel de Linux más reciente que necesita (7.3 o posterior, el kernel de habilitación de hardware de Ubuntu) y dos pequeños servicios. Para gráficos AMD e Intel Arc; solo se muestra en esos equipos."
+  },
   "xpadneo": {
    "name": "Controles Xbox por Bluetooth (xpadneo)",
    "description": "Compatibilidad completa con los controles Xbox One y Series por Bluetooth: vibración, gatillos, nivel de batería y asignación correcta de botones. El controlador se compila para tu kernel; si el arranque seguro está activado, es posible que se te pida inscribir una clave en el próximo reinicio."

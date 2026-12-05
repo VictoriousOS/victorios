@@ -24,7 +24,7 @@ Gaming, drivers, Windows programs and Android apps are optional features, in the
 | Group | Features |
 |---|---|
 | Recommended | recommended drivers (`ubuntu-drivers`: NVIDIA, Wi-Fi), media codecs and Microsoft core fonts, daily Flatpak updates (all on by default); NVIDIA's open kernel modules (shown only on NVIDIA computers) |
-| Games | Steam, gaming tools (GameMode, MangoHud, Gamescope, vkBasalt, GOverlay), Lutris, Heroic, ProtonUp-Qt, OBS Studio with game capture (obs-vkcapture), Sunshine game streaming, LACT graphics card control |
+| Games | Steam, gaming tools (GameMode, MangoHud, Gamescope, vkBasalt, GOverlay), Lutris, Heroic, ProtonUp-Qt, OBS Studio with game capture (obs-vkcapture), Sunshine game streaming, LACT graphics card control, video memory for the game in front (AMD and Intel Arc only) |
 | Controllers and devices | xpadneo (Xbox controllers over Bluetooth), xone with xpad-noone (Xbox Wireless Adapter; Xbox 360 controllers keep working), Input Remapper, OpenTabletDriver, OpenRGB, OpenRazer, DisplayLink docks, TV control (HDMI-CEC) |
 | Windows programs | Wine with Winetricks, Bottles, WinBoat, Microsoft Edge, Teams, ONLYOFFICE, OneDrive with OneDriveGUI, Active Directory join with Group Policy (adsys), live wallpapers |
 | Android apps | Waydroid, Google Play for Waydroid |
@@ -39,6 +39,8 @@ How it works ([`features/`](features)):
 - **The drivers:** xpadneo, xone and xpad-noone are built with DKMS from pinned, checksummed sources, for every installed kernel.
 - **The installer page:** a Calamares `netinstall` instance generated from the catalog. It replaces Kubuntu's own install options page: "Download updates while installing" and "Minimal installation" move onto it and run Kubuntu's own commands. A small job module (`features/calamares/main.py`) takes the picks out of the package list and passes them to `victorios-features`.
 - **The offline queue:** features that need the internet wait in a queue when it isn't reachable. A timer retries them after boot, then hourly.
+
+**Video memory for the game in front** ([`vram-boost/`](vram-boost/build-deb.sh)) is Valve's fix for graphics cards with little video memory, merged in Linux 7.3: the game in front keeps its video memory, and apps in the background give way. It needs three things. The kernel comes from Ubuntu: the feature installs the 26.04 hardware enablement "edge" kernel, which moves to 7.3 once Ubuntu releases it there. The other two are small programs: Valve's `dmemcg-booster` (MIT) and KDE's `plasma-foreground-booster` with `kcgroups` (LGPL-2.1+, from Natalie Vock's dmemcg branch), which tells it which app is in front. Ubuntu doesn't package them, so this repo builds them from pinned upstream commits as the `victorios-vram-boost` package. The feature is only offered on AMD graphics, and on Intel graphics using the `xe` driver (Arc): NVIDIA's driver doesn't support it.
 
 Not included yet: Bazzite's Game Mode (booting into Steam), handheld support and its sched-ext CPU schedulers.
 
@@ -81,7 +83,7 @@ VictoriOS looks like Windows 10 out of the box, with its own flag where Windows 
 - **Boot and shutdown screen:** our own Plymouth theme in place of Kubuntu's ([`themes/plymouth/`](themes/plymouth)): the flag and name on the startup screen's dark blue, with a gold spinner, "Shutting down" or "Restarting" when the computer turns off, and a matching box for unlocking an encrypted disk. Installing the package rebuilds the initramfs, which holds it; `build.sh` also puts the rebuilt initramfs on the ISO, so the live session starts with it.
 - **Installer:** Kubuntu's installer runs with VictoriOS branding: logo, colors and a slideshow drawn in QML ([`installer/branding/`](installer/branding)).
 
-Planned next: the Start Menu and Setup packages (`../winnux-*`, being renamed to VictoriOS) and UAC (`../vic-uac`), and the "Import from Windows" first-boot tool.
+Planned next: a release of the Setup wizard (`../winnux-setup`) and the "Import from Windows" first-boot tool.
 
 ## How the build works
 

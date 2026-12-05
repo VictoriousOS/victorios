@@ -78,6 +78,10 @@
    "name": "LACT-Grafikkartensteuerung",
    "description": "Lüfterkurven, Taktraten, Leistungslimits und Übertakten für Grafikkarten von AMD, NVIDIA und Intel sowie Informationen darüber."
   },
+  "vram-boost": {
+   "name": "Grafikspeicher für das Spiel im Vordergrund",
+   "description": "Valves Lösung für Grafikkarten mit wenig Grafikspeicher (8 GB oder weniger): Das Spiel im Vordergrund behält seinen Grafikspeicher, und Apps im Hintergrund weichen, sodass Spiele weniger ruckeln. Installiert den neueren Linux-Kernel, den es braucht (7.3 oder neuer, Ubuntus Hardware-Enablement-Kernel), und zwei kleine Dienste. Für AMD- und Intel-Arc-Grafik; wird nur auf solchen Computern angezeigt."
+  },
   "xpadneo": {
    "name": "Xbox-Bluetooth-Controller (xpadneo)",
    "description": "Volle Unterstützung für Xbox One- und Series-Controller über Bluetooth: Vibration, Trigger, Akkustand und richtige Tastenbelegung. Der Treiber wird für Ihren Kernel erstellt; bei aktiviertem sicherem Start werden Sie beim nächsten Neustart möglicherweise aufgefordert, einen Schlüssel zu registrieren."

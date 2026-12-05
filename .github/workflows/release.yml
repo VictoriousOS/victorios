@@ -1,5 +1,5 @@
 # On a v* tag: build the .deb in Ubuntu 26.04 and publish it as a release, for the
-# VictoriOS apt repository (VictoriousOS/victorios-apt). The tag must be VICTORIOS_VERSION in config/victorios.conf (it releases the victorios-features and victorios-themes packages).
+# VictoriOS apt repository (VictoriousOS/victorios-apt). The tag must be VICTORIOS_VERSION in config/victorios.conf (it releases the victorios-features, victorios-themes and victorios-vram-boost packages).
 name: release
 on:
   push:
@@ -10,5 +10,8 @@ jobs:
   release:
     uses: VictoriousOS/victorios-apt/.github/workflows/release-deb.yml@main
     with:
-      setup: apt-get install -y -qq dpkg-dev python3 python3-pil gtk-update-icon-cache curl ca-certificates >/dev/null
-      build: sh features/build-deb.sh out && sh themes/build-deb.sh out
+      setup: >-
+        apt-get install -y -qq dpkg-dev python3 python3-pil gtk-update-icon-cache curl ca-certificates
+        git cargo rustc pkg-config libdbus-1-dev cmake extra-cmake-modules qt6-base-dev libkf6config-dev
+        libkf6dbusaddons-dev libkf6windowsystem-dev plasma-workspace-dev >/dev/null
+      build: sh features/build-deb.sh out && sh themes/build-deb.sh out && sh vram-boost/build-deb.sh out

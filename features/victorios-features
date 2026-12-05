@@ -21,7 +21,7 @@ flatpak:<app id>, script or repo (see "components" in list --json).
 
 A feature (catalog.json) is any of: apt packages, possibly from a repo it adds; release .debs
 pinned by SHA-256 ("deb"); Flathub apps; and a script (scripts/<id>.sh install|remove|status).
-"needs" lists features turned on with it (and off with them); "requires": "nvidia" hides a
+"needs" lists features turned on with it (and off with them); "requires": "nvidia" or "amd-intel" hides a
 feature on computers without that hardware. Turning one off removes only what turning it on
 added; packages that were already installed stay. Names and descriptions are translated from
 i18n/<language>.json. Progress goes to stdout as lines "@ <feature> <percent> <text>" for
@@ -99,17 +99,23 @@ def available(f):
     forced = os.environ.get("VICTORIOS_FEATURES_HARDWARE")      # tests: "nvidia,..."
     if forced is not None:
         return need in forced.split(",")
-    if need == "nvidia":
-        # PCI vendor 10de, display controller class 03xx
-        for dev in os.listdir("/sys/bus/pci/devices") if os.path.isdir("/sys/bus/pci/devices") else []:
-            base = os.path.join("/sys/bus/pci/devices", dev)
-            try:
-                with open(os.path.join(base, "vendor")) as v, open(os.path.join(base, "class")) as c:
-                    if v.read().strip() == "0x10de" and c.read().strip().startswith("0x03"):
-                        return True
-            except OSError:
-                continue
-        return False
+    # graphics (PCI display controller class 03xx) by vendor: NVIDIA 10de, AMD 1002, Intel 8086
+    for dev in os.listdir("/sys/bus/pci/devices") if os.path.isdir("/sys/bus/pci/devices") else []:
+        base = os.path.join("/sys/bus/pci/devices", dev)
+        try:
+            with open(os.path.join(base, "vendor")) as v, open(os.path.join(base, "class")) as c:
+                vendor, cls = v.read().strip(), c.read().strip()
+        except OSError:
+            continue
+        if not cls.startswith("0x03"):
+            continue
+        if need == "nvidia" and vendor == "0x10de":
+            return True
+        # "amd-intel": the drivers with device memory cgroups, amdgpu and Intel's xe (Arc)
+        if need == "amd-intel":
+            driver = os.path.basename(os.path.realpath(os.path.join(base, "driver")))
+            if vendor == "0x1002" or (vendor == "0x8086" and driver == "xe"):
+                return True
     return False
 
 
