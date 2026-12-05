@@ -169,10 +169,6 @@ if [ "\$1" = configure ]; then
         /usr/share/plymouth/themes/victorios/victorios.grub
     update-alternatives --install /usr/share/plymouth/themes/text.plymouth text.plymouth \\
         /usr/share/plymouth/themes/victorios-text/victorios-text.plymouth 200
-    # the boot screen is read from the initramfs
-    if command -v update-initramfs >/dev/null; then
-        update-initramfs -u || echo "victorios-themes: update-initramfs failed; the new boot screen shows after the next kernel update" >&2
-    fi
 fi
 if command -v gtk-update-icon-cache >/dev/null; then
     for i in$icon_dirs; do
@@ -194,6 +190,9 @@ for i in$icon_dirs; do
 done
 exit 0
 EOF
+# The boot screen is read from the initramfs: initramfs-tools' trigger rebuilds it once, after
+# this and any other packages being installed or removed (only when the files here changed)
+echo "activate-noawait update-initramfs" > "$PKG/DEBIAN/triggers"
 chmod 755 "$PKG/DEBIAN/postinst" "$PKG/DEBIAN/prerm"
 
 mkdir -p "$OUT"
