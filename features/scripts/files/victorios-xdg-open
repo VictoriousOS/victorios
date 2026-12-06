@@ -1,0 +1,21 @@
+#!/bin/sh
+# Installed by the VictoriOS feature "Wine" (dpkg-divert; the real one is xdg-open.real).
+# A Windows program on this computer opens with its default app (Wine), through GIO: on
+# Plasma, xdg-open goes to kde-open, which refuses to launch programs. Anything else goes to
+# the real xdg-open untouched.
+REAL=/usr/bin/xdg-open.real
+if [ $# -eq 1 ]; then
+    case "$1" in
+    file://*) ;;
+    *://*) exec "$REAL" "$@" ;;            # a download link stays the browser's
+    *) [ -f "$1" ] || exec "$REAL" "$@" ;;
+    esac
+    case "$(printf '%s' "$1" | tr '[:upper:]' '[:lower:]')" in
+    *.exe | *.msi | *.bat | *.lnk | *.com)
+        if command -v gio >/dev/null 2>&1; then
+            exec gio open "$1"
+        fi
+        ;;
+    esac
+fi
+exec "$REAL" "$@"

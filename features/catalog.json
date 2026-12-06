@@ -144,13 +144,14 @@
       "apt": ["cec-utils", "v4l-utils"], "script": "hdmi-cec"
     },
     {
-      "id": "wine", "group": "windows",
+      "id": "wine", "group": "windows", "default": true,
       "name": "Wine",
-      "description": "Run many Windows programs (.exe and .msi) directly: double-click them like on Windows. Includes Winetricks for extra Windows components.",
-      "apt": ["wine", "wine32:i386", "winetricks"], "i386": true
+      "description": "Run many Windows programs (.exe and .msi) directly: double-click them like on Windows, in File Explorer, on the desktop or from a browser's downloads. Shows their icons, and includes Winetricks for extra Windows components.",
+      "apt": ["wine", "wine64", "wine32:i386", "wine-binfmt", "winetricks", "icoextract-thumbnailer", "libglib2.0-bin"], "i386": true,
+      "script": "wine"
     },
     {
-      "id": "bottles", "group": "windows",
+      "id": "bottles", "group": "windows", "default": true,
       "name": "Bottles",
       "description": "Keeps each Windows program in its own ready-made Wine setup (a \"bottle\") for programs and games that need special settings.",
       "flatpak": ["com.usebottles.bottles"]
@@ -245,10 +246,11 @@
     {"id": "app-qbittorrent", "group": "apps", "name": "qBittorrent", "description": "BitTorrent downloads.", "flatpak": ["org.qbittorrent.qBittorrent"]},
     {"id": "app-easyeffects", "group": "apps", "name": "Easy Effects", "description": "Equalizer and audio effects for speakers, headphones and microphones.", "flatpak": ["com.github.wwmm.easyeffects"]},
     {
-      "id": "containers", "group": "tools",
+      "id": "containers", "group": "tools", "default": true,
       "name": "Distrobox",
-      "description": "Run apps from other Linux distributions (Arch, Fedora, ...) as if they were installed here, using Podman containers.",
-      "apt": ["distrobox", "podman"]
+      "description": "Run apps from other Linux distributions (Arch, Fedora, ...) as if they were installed here, using Podman containers. BoxBuddy makes and opens the containers and adds their apps to the Start menu.",
+      "apt": ["distrobox", "podman"],
+      "flatpak": ["io.github.dvlv.boxbuddyrs"]
     },
     {
       "id": "virtual-machines", "restart": true, "group": "tools", "offline": true,

@@ -26,10 +26,10 @@ Gaming, drivers, Windows programs and Android apps are optional features, in the
 | Recommended | recommended drivers (`ubuntu-drivers`: NVIDIA, Wi-Fi), media codecs and Microsoft core fonts, daily Flatpak updates (all on by default); NVIDIA's open kernel modules (shown only on NVIDIA computers) |
 | Games | Steam, gaming tools (GameMode, MangoHud, Gamescope, vkBasalt, GOverlay), Lutris, Heroic, ProtonUp-Qt, OBS Studio with game capture (obs-vkcapture), Sunshine game streaming, LACT graphics card control, video memory for the game in front (AMD and Intel Arc only) |
 | Controllers and devices | xpadneo (Xbox controllers over Bluetooth), xone with xpad-noone (Xbox Wireless Adapter; Xbox 360 controllers keep working), Input Remapper, OpenTabletDriver, OpenRGB, OpenRazer, DisplayLink docks, TV control (HDMI-CEC) |
-| Windows programs | Wine with Winetricks, Bottles, WinBoat, Microsoft Edge, Teams, ONLYOFFICE, OneDrive with OneDriveGUI, Active Directory join with Group Policy (adsys), live wallpapers |
+| Windows programs | Wine with Winetricks and Bottles (both on by default: `.exe`, `.msi` and `.bat` files run when opened, in File Explorer, Dolphin, on the desktop or from a browser), WinBoat, Microsoft Edge, Teams, ONLYOFFICE, OneDrive with OneDriveGUI, Active Directory join with Group Policy (adsys), live wallpapers |
 | Android apps | Waydroid, Google Play for Waydroid |
 | Apps | 18 popular Flathub apps (Discord, Spotify, Chrome, Zoom, VLC, GIMP, VS Code, ...) |
-| System tools | Distrobox, virtual machines (virt-manager), Flatseal / Warehouse / Gear Lever, Mission Center, HardInfo |
+| System tools | Distrobox with BoxBuddy (on by default), virtual machines (virt-manager), Flatseal / Warehouse / Gear Lever, Mission Center, HardInfo |
 
 The gaming and controller set follows what [Bazzite](https://bazzite.gg) ships, where Ubuntu has it. The Windows and Android set covers what Winux offers, using free software and no paid add-ons. Feature names and descriptions are translated into Spanish, Brazilian Portuguese, German and French (`features/i18n/`).
 
@@ -159,6 +159,12 @@ This one turns real features on and off and checks each kind:
 - the xpadneo and xone drivers, built with DKMS against Ubuntu 26.04's kernel
 
 It needs the internet and takes several minutes.
+
+```sh
+docker run --rm -v "$PWD:/src:ro" ubuntu:26.04 sh /src/tests/wine-test.sh
+```
+
+This one checks the Wine feature end to end. A Windows program (built with MinGW) opened the way Winnux Explorer, the desktop or a browser opens files (`xdg-open`, as on Plasma) runs in Wine, with no question and no Mono or Gecko download prompt. KDE's own `kde-open` refuses to launch programs, so the feature diverts `xdg-open` for local Windows programs only. Turning the feature off puts `xdg-open`, `/etc/xdg/kiorc` and `/etc/xdg/mimeapps.list` back as they were.
 
 The Gitea workflow in `.gitea/workflows/ci.yml` runs shellcheck and both tests on every push. It needs a runner with Docker.
 

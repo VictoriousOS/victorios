@@ -116,7 +116,7 @@
   },
   "wine": {
    "name": "Wine",
-   "description": "Exécutez directement de nombreux programmes Windows (.exe et .msi) : double-cliquez dessus comme sous Windows. Inclut Winetricks pour des composants Windows supplémentaires."
+   "description": "Exécutez directement de nombreux programmes Windows (.exe et .msi) : double-cliquez dessus comme sous Windows, dans l'Explorateur, sur le bureau ou depuis les téléchargements du navigateur. Affiche leurs icônes et inclut Winetricks pour des composants Windows supplémentaires."
   },
   "bottles": {
    "name": "Bottles",
@@ -232,7 +232,7 @@
   },
   "containers": {
    "name": "Distrobox",
-   "description": "Exécutez des applications d'autres distributions Linux (Arch, Fedora, ...) comme si elles étaient installées ici, grâce aux conteneurs Podman."
+   "description": "Exécutez des applications d'autres distributions Linux (Arch, Fedora, ...) comme si elles étaient installées ici, grâce aux conteneurs Podman. BoxBuddy crée et ouvre les conteneurs et ajoute leurs applications au menu Démarrer."
   },
   "virtual-machines": {
    "name": "Machines virtuelles",

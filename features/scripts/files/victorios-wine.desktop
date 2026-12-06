@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Windows Program Loader
+Comment=Run Windows programs
+Exec=wine start /unix %f
+Icon=wine
+NoDisplay=true
+StartupNotify=true
+Terminal=false
+MimeType=application/x-ms-dos-executable;application/x-msdownload;application/x-msi;application/x-ms-shortcut;application/x-bat;application/vnd.microsoft.portable-executable;
+X-VictoriOS-Feature=wine
