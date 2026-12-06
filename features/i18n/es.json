@@ -46,6 +46,10 @@
    "name": "Actualizar aplicaciones automáticamente",
    "description": "Actualiza las aplicaciones Flatpak una vez al día en segundo plano, como ya ocurre con las aplicaciones Snap. (Las actualizaciones de seguridad del sistema se instalan automáticamente de todos modos.)"
   },
+  "windows-buttons": {
+   "name": "Aceptar antes de Cancelar",
+   "description": "Pone Aceptar antes de Cancelar y Sí antes de No, como en Windows, en los cuadros de mensaje de las apps GTK, y da a las apps GTK los cuadros Abrir y Guardar de KDE, que hacen lo mismo. Las apps de KDE ya usan este orden. Los navegadores (Firefox, Waterfox, Chrome, Edge) y las apps de GNOME más nuevas fijan Cancelar primero en sus versiones para Linux, así que no se pueden cambiar. Se aplica a los programas que se abran después del próximo inicio de sesión."
+  },
   "steam": {
    "name": "Steam",
    "description": "La tienda y el iniciador de juegos de Valve, con Proton para jugar juegos de Windows, y las reglas de dispositivo para los controles de Steam y los visores de realidad virtual. Al elegirlo, aceptas el Acuerdo de Suscriptor a Steam."

@@ -26,3 +26,6 @@ jobs:
 
       - name: Features in Ubuntu 26.04 (real installs, DKMS drivers)
         run: docker run --rm --privileged -v "$PWD:/src:ro" ubuntu:26.04 sh /src/tests/features-test.sh
+
+      - name: OK before Cancel (GTK message boxes, portal file dialogs)
+        run: docker run --rm -v "$PWD:/src:ro" ubuntu:26.04 sh /src/tests/windows-buttons-test.sh

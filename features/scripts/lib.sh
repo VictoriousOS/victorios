@@ -47,3 +47,48 @@ dkms_has() { dkms status -m "$1" -v "$2" 2>/dev/null | grep -q installed; }
 
 # Every person's account (uid 1000-59999), for adding them to a group.
 human_users() { awk -F: '$3 >= 1000 && $3 < 60000 { print $1 }' /etc/passwd; }
+
+# ini FILE SECTION on|off KEY=VALUE...: on sets each key in [SECTION] (replacing its value);
+# off removes those exact lines (a value someone changed since stays). Everything else in
+# the file is kept; an emptied section, or file, goes.
+ini() {
+    python3 - "$@" <<'PY'
+import os, sys
+path, section, act, *pairs = sys.argv[1:]
+head = "[%s]" % section
+try:
+    lines = open(path, encoding="utf-8").read().splitlines()
+except FileNotFoundError:
+    lines = []
+sections, cur = [], [None, []]
+for l in lines:
+    if l.startswith("["):
+        sections.append(cur)
+        cur = [l, []]
+    else:
+        cur[1].append(l)
+sections.append(cur)
+mine = next((s for s in sections if s[0] == head), None)
+if mine is None:
+    mine = [head, []]
+    sections.append(mine)
+keys = {p.split("=", 1)[0] for p in pairs}
+if act == "on":
+    mine[1] = [l for l in mine[1] if l.split("=", 1)[0] not in keys]
+    while mine[1] and not mine[1][-1].strip():
+        mine[1].pop()
+    mine[1] += pairs
+else:
+    mine[1] = [l for l in mine[1] if l not in pairs]
+if not any(l.strip() for l in mine[1]):
+    sections.remove(mine)
+out = []
+for h, body in sections:
+    out += ([h] if h else []) + body
+text = "\n".join(out).strip()
+if text:
+    open(path, "w", encoding="utf-8").write(text + "\n")
+elif os.path.exists(path):
+    os.remove(path)
+PY
+}

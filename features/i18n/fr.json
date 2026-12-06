@@ -46,6 +46,10 @@
    "name": "Mettre à jour les applications automatiquement",
    "description": "Met à jour les applications Flatpak une fois par jour en arrière-plan, comme c'est déjà le cas pour les applications Snap. (Les mises à jour de sécurité du système s'installent automatiquement dans tous les cas.)"
   },
+  "windows-buttons": {
+   "name": "OK avant Annuler",
+   "description": "Place OK avant Annuler et Oui avant Non, comme sous Windows, dans les boîtes de message des applications GTK, et donne aux applications GTK les boîtes Ouvrir et Enregistrer de KDE, qui font de même. Les applications KDE utilisent déjà cet ordre. Les navigateurs (Firefox, Waterfox, Chrome, Edge) et les applications GNOME récentes imposent Annuler en premier dans leurs versions Linux, ils ne peuvent donc pas être modifiés. S'applique aux programmes lancés après la prochaine ouverture de session."
+  },
   "steam": {
    "name": "Steam",
    "description": "La boutique et le lanceur de jeux de Valve, avec Proton pour jouer aux jeux Windows, et les règles de périphérique pour les manettes Steam et les casques de réalité virtuelle. En le choisissant, vous acceptez le Contrat de souscription Steam."

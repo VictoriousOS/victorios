@@ -36,6 +36,12 @@
       "script": "auto-updates"
     },
     {
+      "id": "windows-buttons", "group": "recommended", "default": true,
+      "name": "OK before Cancel",
+      "description": "Puts OK before Cancel and Yes before No, as on Windows, in GTK apps' message boxes, and gives GTK apps KDE's Open and Save dialogs, which do the same. KDE apps already use this order. Browsers (Firefox, Waterfox, Chrome, Edge) and newer GNOME apps build Cancel-first into their Linux versions, so they can't be changed. Applies to programs started after the next sign-in.",
+      "script": "windows-buttons"
+    },
+    {
       "id": "steam", "group": "games",
       "name": "Steam",
       "description": "Valve's game store and launcher, with Proton to play Windows games, and the device rules for Steam controllers and VR headsets. Choosing it accepts the Steam Subscriber Agreement.",

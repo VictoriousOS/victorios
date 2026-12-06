@@ -23,7 +23,7 @@ Gaming, drivers, Windows programs and Android apps are optional features, in the
 
 | Group | Features |
 |---|---|
-| Recommended | recommended drivers (`ubuntu-drivers`: NVIDIA, Wi-Fi), media codecs and Microsoft core fonts, daily Flatpak updates (all on by default); NVIDIA's open kernel modules (shown only on NVIDIA computers) |
+| Recommended | recommended drivers (`ubuntu-drivers`: NVIDIA, Wi-Fi), media codecs and Microsoft core fonts, daily Flatpak updates, OK before Cancel (GTK apps' message boxes and KDE's Open and Save dialogs for GTK apps) (all on by default); NVIDIA's open kernel modules (shown only on NVIDIA computers) |
 | Games | Steam, gaming tools (GameMode, MangoHud, Gamescope, vkBasalt, GOverlay), Lutris, Heroic, ProtonUp-Qt, OBS Studio with game capture (obs-vkcapture), Sunshine game streaming, LACT graphics card control, video memory for the game in front (AMD and Intel Arc only) |
 | Controllers and devices | xpadneo (Xbox controllers over Bluetooth), xone with xpad-noone (Xbox Wireless Adapter; Xbox 360 controllers keep working), Input Remapper, OpenTabletDriver, OpenRGB, OpenRazer, DisplayLink docks, TV control (HDMI-CEC) |
 | Windows programs | Wine with Winetricks and Bottles (both on by default: `.exe`, `.msi` and `.bat` files run when opened, in File Explorer, Dolphin, on the desktop or from a browser), WinBoat, Microsoft Edge, Teams, ONLYOFFICE, OneDrive with OneDriveGUI, Active Directory join with Group Policy (adsys), live wallpapers |
@@ -166,7 +166,13 @@ docker run --rm -v "$PWD:/src:ro" ubuntu:26.04 sh /src/tests/wine-test.sh
 
 This one checks the Wine feature end to end. A Windows program (built with MinGW) opened the way Winnux Explorer, the desktop or a browser opens files (`xdg-open`, as on Plasma) runs in Wine, with no question and no Mono or Gecko download prompt. KDE's own `kde-open` refuses to launch programs, so the feature diverts `xdg-open` for local Windows programs only. Turning the feature off puts `xdg-open`, `/etc/xdg/kiorc` and `/etc/xdg/mimeapps.list` back as they were.
 
-The Gitea workflow in `.gitea/workflows/ci.yml` runs shellcheck and both tests on every push. It needs a runner with Docker.
+```sh
+docker run --rm -v "$PWD:/src:ro" ubuntu:26.04 sh /src/tests/windows-buttons-test.sh
+```
+
+This one checks "OK before Cancel". A real GTK 3 message box puts OK first with the feature on and Cancel first without it. GTK apps get the variables that send their Open and Save dialogs to the desktop portal (KDE's dialog), both in login shells and in the systemd user session. Turning the feature off leaves `/etc/gtk-3.0/settings.ini` as it was. GTK 3 dialogs that place their own buttons, GTK 4 (libadwaita) apps and browsers' own prompts keep Cancel first: their order is fixed when they're built.
+
+The Gitea workflow in `.gitea/workflows/ci.yml` runs shellcheck, the hook and features tests and the OK-before-Cancel test on every push. It needs a runner with Docker.
 
 ## Status
 

@@ -46,6 +46,10 @@
    "name": "Apps automatisch aktualisieren",
    "description": "Aktualisiert Flatpak-Apps einmal täglich im Hintergrund, so wie es bei Snap-Apps bereits geschieht. (Sicherheitsupdates für das System werden in jedem Fall automatisch installiert.)"
   },
+  "windows-buttons": {
+   "name": "OK vor Abbrechen",
+   "description": "Setzt OK vor Abbrechen und Ja vor Nein, wie unter Windows, in den Meldungsfenstern von GTK-Apps und gibt GTK-Apps die Öffnen- und Speichern-Dialoge von KDE, die es genauso machen. KDE-Apps verwenden diese Reihenfolge bereits. Browser (Firefox, Waterfox, Chrome, Edge) und neuere GNOME-Apps legen in ihren Linux-Versionen Abbrechen zuerst fest, daher lassen sie sich nicht ändern. Gilt für Programme, die nach der nächsten Anmeldung gestartet werden."
+  },
   "steam": {
    "name": "Steam",
    "description": "Valves Spieleshop und Launcher, mit Proton zum Spielen von Windows-Spielen und den Geräteregeln für Steam-Controller und VR-Headsets. Mit der Auswahl akzeptieren Sie den Steam-Nutzungsvertrag."
